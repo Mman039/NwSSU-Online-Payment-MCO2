@@ -122,22 +122,6 @@ document.addEventListener("DOMContentLoaded", function () {
         "noTransactions"
     );
 
-    // CASH ADVANCE RETURN FILTER
-    setupTableFilter(
-        "cashAdvanceSearch",
-        "cashAdvanceFilter",
-        "cashAdvanceTable",
-        "noCashAdvance"
-    );
-
-    // BUDGET REQUEST FILTER
-    setupTableFilter(
-        "budgetSearch",
-        "budgetFilter",
-        "budgetTable",
-        "noBudgetRequests"
-    );
-
     // NOTIFICATION ELEMENTS
     const notificationCards = document.querySelectorAll(".notification-card");
     const notificationFilters = document.querySelectorAll(".notification-filter");

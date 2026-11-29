@@ -324,14 +324,15 @@ async function markPaymentPaid(client, invoiceId, transactionId) {
         }
         await client.query(
             `INSERT INTO notifications
-                (recipient_id, kind, title, message, related_id)
-             SELECT cashier.user_id, 'transaction', 'New Student Payment',
+                (recipient_id, kind, payment_id, title, message, related_id)
+             SELECT cashier.user_id, 'transaction', $1, 'New Student Payment',
                     COALESCE(student.full_name, purchase_account.username) || ' made a payment.',
-                    'OR-' || $1::TEXT
+                    pay.or_no
              FROM purchase p
              JOIN user_account purchase_account ON purchase_account.user_id = p.user_id
              JOIN user_account cashier ON cashier.role = 'cashier'
              LEFT JOIN student ON student.student_id = p.student_id
+             LEFT JOIN payment pay ON pay.payment_id = $1
              WHERE p.purchase_id = $2`,
             [payment.payment_id, payment.purchase_id]
         );
@@ -449,6 +450,10 @@ app.post(
 
 app.use(express.json({ limit: "20kb" }));
 app.use("/api", (req, res, next) => {
+    if (req.path === "/budget-requests" || req.path.startsWith("/budget-requests/") ||
+        req.path === "/cash-advances" || req.path.startsWith("/cash-advances/")) {
+        return res.status(404).json({ error: "This feature is not part of the approved system." });
+    }
     if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method) &&
         req.path !== "/auth/logout" &&
         req.path !== "/auth/login" &&
@@ -2188,7 +2193,8 @@ async function initializeDatabase() {
             "migrations/006-add-academic-structure.sql",
             "migrations/007-link-student-programs.sql",
             "migrations/008-add-booklet-configurations.sql",
-            "migrations/009-align-bs-cs-subject-schedule.sql"
+            "migrations/009-align-bs-cs-subject-schedule.sql",
+            "migrations/010-remove-obsolete-features-and-align-erd.sql"
         ]) {
             await client.query(
                 await fs.readFile(path.join(__dirname, migration), "utf8")
@@ -2207,6 +2213,11 @@ async function initializeDatabase() {
         ["2024-1001-1", "student", "testpassword123", "Student One", "1"],
         ["2024-1002-1", "student", "testpassword123", "Student Two", "2"],
         ["2024-1003-1", "student", "testpassword123", "Student Three", "3"],
+        ["2024-1004-1", "student", "testpassword123", "Student Four", "4"],
+        ["2024-1005-1", "student", "testpassword123", "Student Five", "1"],
+        ["2024-1006-1", "student", "testpassword123", "Student Six", "2"],
+        ["2024-1007-1", "student", "testpassword123", "Student Seven", "3"],
+        ["2024-1008-1", "student", "testpassword123", "Student Eight", "4"],
         ["2024-2001-1", "cashier", "testpassword123", "Cashier One", null],
         ["2024-2002-1", "cashier", "testpassword123", "Cashier Two", null],
         ["2024-2003-1", "cashier", "testpassword123", "Cashier Three", null],
@@ -2251,7 +2262,12 @@ async function initializeDatabase() {
     for (const [username, fullName, courseProgram, yearLevel, contactNo, email, address] of [
         ["2024-1001-1", "Student One", "BSCS", 1, "09171234001", "student.one@example.test", "100 University Avenue, Catbalogan City, Samar"],
         ["2024-1002-1", "Student Two", "BSCS", 2, "09981234002", "student.two@example.test", "200 University Avenue, Catbalogan City, Samar"],
-        ["2024-1003-1", "Student Three", "BSCS", 3, "09191234003", "student.three@example.test", "300 University Avenue, Catbalogan City, Samar"]
+        ["2024-1003-1", "Student Three", "BSCS", 3, "09191234003", "student.three@example.test", "300 University Avenue, Catbalogan City, Samar"],
+        ["2024-1004-1", "Student Four", "BSCS", 4, "09171234004", "student.four@example.test", "400 University Avenue, Catbalogan City, Samar"],
+        ["2024-1005-1", "Student Five", "BSCS", 1, "09171234005", "student.five@example.test", "500 University Avenue, Catbalogan City, Samar"],
+        ["2024-1006-1", "Student Six", "BSCS", 2, "09171234006", "student.six@example.test", "600 University Avenue, Catbalogan City, Samar"],
+        ["2024-1007-1", "Student Seven", "BSCS", 3, "09171234007", "student.seven@example.test", "700 University Avenue, Catbalogan City, Samar"],
+        ["2024-1008-1", "Student Eight", "BSCS", 4, "09171234008", "student.eight@example.test", "800 University Avenue, Catbalogan City, Samar"]
     ]) {
         await pool.query(
             `INSERT INTO student
@@ -2315,58 +2331,6 @@ async function initializeDatabase() {
            AND purchase.student_id IS NULL`
     );
     await synchronizeCatalog();
-
-    const budgetCount = await pool.query("SELECT COUNT(*)::int AS count FROM budget_requests");
-    if (budgetCount.rows[0].count === 0) {
-        const staff = await pool.query(
-            "SELECT user_id AS id FROM user_account WHERE username = '2024-2001-1'"
-        );
-        if (staff.rowCount) {
-            await pool.query(
-                `INSERT INTO budget_requests
-                    (id, requester_id, department, purpose, requested_cents,
-                     needed_date, status)
-                 VALUES
-                    ('BR-2026-001', $1, 'Student Affairs',
-                     'Student Organization Activity', 2500000,
-                     '2026-11-20', 'pending'),
-                    ('BR-2026-002', $1, 'Administration',
-                     'Office Supplies', 800000,
-                     '2026-11-15', 'approved'),
-                    ('BR-2026-003', $1, 'College Office',
-                     'Department Meeting', 500000,
-                     '2026-11-10', 'rejected')
-                 ON CONFLICT (id) DO NOTHING`,
-                [staff.rows[0].id]
-            );
-        }
-    }
-
-    const cashCount = await pool.query("SELECT COUNT(*)::int AS count FROM cash_advances");
-    if (cashCount.rows[0].count === 0) {
-        const staff = await pool.query(
-            "SELECT user_id AS id FROM user_account WHERE username = '2024-2001-1'"
-        );
-        if (staff.rowCount) {
-            await pool.query(
-                `INSERT INTO cash_advances
-                    (id, submitter_id, department, purpose,
-                     original_advance_cents, total_expenses_cents,
-                     cash_returned_cents, status)
-                 VALUES
-                    ('CA-2026-002', $1, 'Student Affairs', 'School Activity',
-                     1500000, 1200000, 300000, 'pending'),
-                    ('CA-2026-001', $1, 'Administration', 'Office Supplies',
-                     1000000, 850000, 150000, 'verified'),
-                    ('CA-2026-003', $1, 'General Services', 'Equipment Purchase',
-                     2000000, 1500000, 300000, 'discrepancy'),
-                    ('CA-2026-004', $1, 'College Office', 'Office Materials',
-                     500000, 420000, 80000, 'verified')
-                 ON CONFLICT (id) DO NOTHING`,
-                [staff.rows[0].id]
-            );
-        }
-    }
 }
 
 async function start() {

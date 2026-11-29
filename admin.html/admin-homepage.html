@@ -1,8 +1,7 @@
 //:D
 <!DOCTYPE html>
 <html lang="en">
-<!-- Main administrator workspace for transactions, notifications, budget
-     requests, and cash advances. Scripts load the related data from the API. -->
+<!-- Main cashier workspace for transactions and payment notifications. -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -191,7 +190,7 @@
 
                     <select id="statusFilter">
                         <option value="all">All Claiming Status</option>
-                        <option value="pending">Pending</option>
+                        <option value="unclaimed">Unclaimed</option>
                         <option value="claimed">Claimed</option>
                         <option value="not-required">Not required</option>
                     </select>
@@ -218,14 +217,14 @@
 
                         <tbody>
 
-                            <tr data-status="pending">
+                            <tr data-status="unclaimed">
                                 <td>November 5, 2026</td>
                                 <td>2775280</td>
                                 <td>Jeolee Ong</td>
                                 <td>2024-234-1</td>
                                 <td>COR, Student ID Lace</td>
                                 <td>₱540.00</td>
-                                <td><span class="status pending">Pending</span></td>
+                                <td><span class="status unclaimed">Unclaimed</span></td>
                                 <td><a href="#">View Receipt</a></td>
                             </tr>
 
@@ -240,14 +239,14 @@
                                 <td><a href="#">View Receipt</a></td>
                             </tr>
 
-                            <tr data-status="pending">
+                            <tr data-status="unclaimed">
                                 <td>November 3, 2026</td>
                                 <td>2775270</td>
                                 <td>John Reyes</td>
                                 <td>2024-236-3</td>
                                 <td>Test Booklet</td>
                                 <td>₱40.00</td>
-                                <td><span class="status pending">Pending</span></td>
+                                <td><span class="status unclaimed">Unclaimed</span></td>
                                 <td><a href="#">View Receipt</a></td>
                             </tr>
 

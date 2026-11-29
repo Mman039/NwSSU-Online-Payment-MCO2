@@ -133,70 +133,12 @@ CREATE TABLE IF NOT EXISTS webhook_events (
     received_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Staff budget requests and their uploaded documents.
-CREATE TABLE IF NOT EXISTS budget_requests (
-    id TEXT PRIMARY KEY,
-    requester_id BIGINT NOT NULL REFERENCES user_account(user_id),
-    department TEXT NOT NULL,
-    purpose TEXT NOT NULL,
-    requested_cents BIGINT NOT NULL CHECK (requested_cents > 0),
-    needed_date DATE,
-    status TEXT NOT NULL DEFAULT 'pending'
-        CHECK (status IN ('pending', 'approved', 'rejected')),
-    decision_note TEXT,
-    decided_by BIGINT REFERENCES user_account(user_id),
-    decided_at TIMESTAMPTZ,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS budget_requests_status_created_idx
-    ON budget_requests (status, created_at DESC);
-
-CREATE TABLE IF NOT EXISTS budget_documents (
-    id BIGSERIAL PRIMARY KEY,
-    request_id TEXT NOT NULL REFERENCES budget_requests(id) ON DELETE CASCADE,
-    original_name TEXT NOT NULL,
-    stored_name TEXT NOT NULL,
-    mime_type TEXT NOT NULL,
-    file_size INTEGER NOT NULL CHECK (file_size >= 0),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- Staff cash advances, returned amounts, and their supporting documents.
-CREATE TABLE IF NOT EXISTS cash_advances (
-    id TEXT PRIMARY KEY,
-    submitter_id BIGINT NOT NULL REFERENCES user_account(user_id),
-    department TEXT NOT NULL,
-    purpose TEXT NOT NULL,
-    original_advance_cents BIGINT NOT NULL CHECK (original_advance_cents > 0),
-    total_expenses_cents BIGINT NOT NULL CHECK (total_expenses_cents >= 0),
-    cash_returned_cents BIGINT NOT NULL CHECK (cash_returned_cents >= 0),
-    status TEXT NOT NULL DEFAULT 'pending'
-        CHECK (status IN ('pending', 'verified', 'discrepancy')),
-    verification_note TEXT,
-    verified_by BIGINT REFERENCES user_account(user_id),
-    verified_at TIMESTAMPTZ,
-    received_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS cash_advances_status_received_idx
-    ON cash_advances (status, received_at DESC);
-
-CREATE TABLE IF NOT EXISTS cash_advance_documents (
-    id BIGSERIAL PRIMARY KEY,
-    advance_id TEXT NOT NULL REFERENCES cash_advances(id) ON DELETE CASCADE,
-    original_name TEXT NOT NULL,
-    stored_name TEXT NOT NULL,
-    mime_type TEXT NOT NULL,
-    file_size INTEGER NOT NULL CHECK (file_size >= 0),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
 -- Notifications are saved per user and can be marked as read.
 CREATE TABLE IF NOT EXISTS notifications (
     id BIGSERIAL PRIMARY KEY,
     recipient_id BIGINT NOT NULL REFERENCES user_account(user_id) ON DELETE CASCADE,
-    kind TEXT NOT NULL CHECK (kind IN ('budget_request', 'cash_advance', 'transaction')),
+    kind TEXT NOT NULL CHECK (kind IN ('transaction')),
+    payment_id BIGINT REFERENCES payment(payment_id) ON DELETE CASCADE,
     title TEXT NOT NULL,
     message TEXT NOT NULL,
     related_id TEXT,

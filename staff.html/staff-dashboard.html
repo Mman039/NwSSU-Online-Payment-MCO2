@@ -53,13 +53,6 @@
                 All Transactions
             </button>
 
-            <button class="sidebar-link" data-section="request">
-                Request
-            </button>
-
-            <button class="sidebar-link" data-section="cashAdvance">
-                Cash Advance Return
-            </button>
 
         </aside>
 
@@ -222,106 +215,6 @@
 
                 </div>
 
-            </div>
-
-            <!-- BUDGET REQUEST -->
-            <div class="content-section" id="request">
-                <div class="content-title">
-                    <h2>Budget Request</h2>
-                    <p>Fill out the details below to request a budget from the administrator.</p>
-                </div>
-
-                <p class="request-message success" id="requestSuccess" role="status" hidden></p>
-
-                <div class="request-scroll">
-                    <form class="request-form" id="budgetForm" novalidate>
-                        <div class="request-grid">
-                            <div class="form-group">
-                                <label for="department">Department</label>
-                                <input type="text" id="department" value="Student Affairs" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="purpose">Purpose</label>
-                                <input type="text" id="purpose" value="Student Organization Activity" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="amount">Requested Amount (₱)</label>
-                                <input type="number" id="amount" value="25000.00"
-                                       min="1" step="0.01" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="dateNeeded">Needed Date</label>
-                                <input type="text" id="dateNeeded" value="November 20, 2026"
-                                       placeholder="e.g. November 20, 2026" autocomplete="off" required>
-                            </div>
-                            <div class="form-group">
-                                <label>Status</label>
-                                <div class="status-field">
-                                    <span class="status pending">Pending Review</span>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label for="documents">Supporting Documents</label>
-                                <input type="file" id="documents" multiple
-                                       accept=".pdf,.jpg,.jpeg,.png">
-                            </div>
-                        </div>
-
-                        <p class="request-message error" id="requestError" role="alert" hidden></p>
-                        <div class="request-actions">
-                            <button type="reset" class="clear-button">Clear Form</button>
-                            <button type="submit" class="view-button">Submit Request</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- CASH ADVANCE RETURN -->
-            <div class="content-section" id="cashAdvance">
-                <div class="content-title">
-                    <h2>Cash Advance Return</h2>
-                    <p>Submit liquidation totals and supporting receipts for administrator verification.</p>
-                </div>
-
-                <p class="request-message success" id="cashAdvanceSuccess" role="status" hidden></p>
-
-                <div class="request-scroll">
-                    <form class="request-form" id="cashAdvanceForm" novalidate>
-                        <div class="request-grid">
-                            <div class="form-group">
-                                <label for="cashDepartment">Department</label>
-                                <input type="text" id="cashDepartment" value="Student Affairs" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="cashPurpose">Purpose</label>
-                                <input type="text" id="cashPurpose" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="originalAdvance">Original Advance (₱)</label>
-                                <input type="number" id="originalAdvance" min="0.01" step="0.01" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="totalExpenses">Total Expenses (₱)</label>
-                                <input type="number" id="totalExpenses" min="0" step="0.01" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="cashReturned">Cash Returned (₱)</label>
-                                <input type="number" id="cashReturned" min="0" step="0.01" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="cashDocuments">Supporting Receipts</label>
-                                <input type="file" id="cashDocuments" multiple
-                                       accept=".pdf,.jpg,.jpeg,.png">
-                            </div>
-                        </div>
-
-                        <p class="request-message error" id="cashAdvanceError" role="alert" hidden></p>
-                        <div class="request-actions">
-                            <button type="reset" class="clear-button">Clear Form</button>
-                            <button type="submit" class="view-button">Submit Return</button>
-                        </div>
-                    </form>
-                </div>
             </div>
 
         </section>

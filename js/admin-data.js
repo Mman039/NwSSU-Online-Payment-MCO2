@@ -244,11 +244,6 @@ async function loadNotifications() {
                 "/api/notifications/" + encodeURIComponent(notification.id) + "/read",
                 { method: "PATCH", body: {} }
             );
-            if (notification.kind === "budget_request") {
-                document.querySelector('[data-section="budgetRequests"]')?.click();
-            } else if (notification.kind === "cash_advance") {
-                document.querySelector('[data-section="cashAdvanceReturn"]')?.click();
-            }
             await loadNotifications();
         });
         list.appendChild(card);
