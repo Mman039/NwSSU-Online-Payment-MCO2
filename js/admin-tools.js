@@ -83,25 +83,12 @@ document.addEventListener("DOMContentLoaded", function() {
             : "₱4.00 per booklet";
     }
 
-    function updateSelectedSubjectCount(resetInvalidQuantity = true) {
+    function updateSelectedSubjectCount() {
         const selectedCount = subjectField.querySelectorAll('input[type="checkbox"]:checked').length;
-        if (selectedCount) {
-            quantityInput.max = String(selectedCount);
-        } else {
-            quantityInput.removeAttribute("max");
-        }
-        const currentQuantity = Number(quantityInput.value);
-        if (!selectedCount) {
-            quantityInput.value = "";
-        } else if (resetInvalidQuantity &&
-                   (!Number.isInteger(currentQuantity) || currentQuantity < 1 ||
-                    currentQuantity > selectedCount)) {
-            quantityInput.value = String(selectedCount);
-        }
+        quantityInput.value = selectedCount ? String(selectedCount) : "";
         submit.disabled = !subjectsLoaded || selectedCount === 0 ||
             !Number.isInteger(Number(quantityInput.value)) ||
-            Number(quantityInput.value) < 1 ||
-            Number(quantityInput.value) > selectedCount;
+            Number(quantityInput.value) < 1;
         updateTotal();
     }
 
@@ -142,11 +129,10 @@ document.addEventListener("DOMContentLoaded", function() {
 
         const selectedCount = subjectField.querySelectorAll('input[type="checkbox"]:checked').length;
         subjectsLoaded = selectedCount > 0;
-        quantityInput.max = String(selectedCount);
         quantityInput.value = selectedCount
-            ? String(bookletCount || selectedCount)
+            ? String(selectedCount)
             : "";
-        updateSelectedSubjectCount(false);
+        updateSelectedSubjectCount();
     }
 
     async function loadSubjects() {
@@ -243,10 +229,6 @@ document.addEventListener("DOMContentLoaded", function() {
     programSelect.addEventListener("change", loadSubjects);
     yearSelect.addEventListener("change", loadSubjects);
     semesterSelect.addEventListener("change", loadSubjects);
-    quantityInput.addEventListener("input", function() {
-        updateTotal();
-        updateSelectedSubjectCount(false);
-    });
     searchInput.addEventListener("input", searchStudents);
 
     document.getElementById("bookletForm").addEventListener("submit", async function(event) {
@@ -258,8 +240,8 @@ document.addEventListener("DOMContentLoaded", function() {
         const bookletCount = Number(quantityInput.value);
         if (!programSelect.value || !yearSelect.value || !semesterSelect.value ||
             !selectedSubjectIds.length || !Number.isInteger(bookletCount) ||
-            bookletCount < 1 || bookletCount > selectedSubjectIds.length) {
-            showMessage("Select a program, year, semester, and subjects, then enter a valid booklet quantity.");
+            bookletCount !== selectedSubjectIds.length) {
+            showMessage("Select a program, year, semester, and at least one subject.");
             return;
         }
         submit.disabled = true;

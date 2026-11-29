@@ -853,8 +853,8 @@ app.put("/api/booklet-configurations", authenticate, allowRoles("cashier"), requ
     const subjectIds = rawSubjectIds.map(Number);
     if (subjectIds.some((id) => !Number.isSafeInteger(id) || id < 1) ||
         new Set(subjectIds).size !== subjectIds.length ||
-        bookletCount > subjectIds.length) {
-        return res.status(400).json({ error: "Booklet quantity must be between 1 and the number of selected subjects." });
+        bookletCount !== subjectIds.length) {
+        return res.status(400).json({ error: "The booklet quantity must equal the number of checked subjects." });
     }
     const validSubjects = await pool.query(
         `SELECT subject_id
@@ -867,6 +867,7 @@ app.put("/api/booklet-configurations", authenticate, allowRoles("cashier"), requ
         return res.status(400).json({ error: "One or more selected subjects do not match that program, year, and semester." });
     }
 
+    const automaticBookletCount = subjectIds.length;
     const result = await pool.query(
         `INSERT INTO booklet_configuration
             (program_id, year_level, semester, subject_ids, booklet_count, updated_by)
@@ -880,7 +881,7 @@ app.put("/api/booklet-configurations", authenticate, allowRoles("cashier"), requ
                    semester, subject_ids AS "subjectIds",
                    cardinality(subject_ids)::int AS "subjectCount",
                    booklet_count AS "bookletCount"`,
-        [programId, yearLevel, semester, subjectIds, bookletCount, req.user.id]
+        [programId, yearLevel, semester, subjectIds, automaticBookletCount, req.user.id]
     );
     return res.json({ configuration: result.rows[0] });
 }));

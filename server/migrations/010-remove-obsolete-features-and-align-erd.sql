@@ -50,3 +50,7 @@ ALTER TABLE assessment_item
 UPDATE user_account
 SET role = 'cashier'
 WHERE role = 'staff';
+
+UPDATE booklet_configuration
+SET booklet_count = cardinality(subject_ids),
+    updated_at = NOW();

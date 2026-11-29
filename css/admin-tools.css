@@ -1,10 +1,11 @@
 /* Gives the cashier's record and booklet tools a clear, compact layout
    that remains usable on smaller screens and keeps forms easy to scan. */
 :root {
-    --navy: #102a43;
+    --navy: #1d3557;
     --green: #168044;
     --gold: #e6a12e;
     --background: #f5f7fa;
+    --border: #d9e0e7;
 }
 
 * {
@@ -19,33 +20,70 @@ body {
 }
 
 .tools-header {
-    min-height: 64px;
-    padding: 12px 5%;
+    min-height: 75px;
+    padding: 8px 3%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    background: var(--navy);
-    color: white;
+    background: #fff;
+    border-bottom: 1px solid #ddd;
 }
 
-.tools-header a {
-    display: block;
-    color: inherit;
+.tools-brand {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    color: var(--navy) !important;
     text-decoration: none;
+    font-size: 28px;
     font-weight: 700;
 }
 
-.tools-header nav,
-.form-actions {
+.tools-brand img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+}
+
+.tools-header nav {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
 }
 
+.tools-header nav a {
+    padding: 9px 5px;
+    color: var(--green);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.tools-header nav a:hover,
+.tools-header nav a[aria-current="page"] {
+    color: var(--green-dark, #116b38);
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 7px;
+}
+
+.tools-header nav .tools-logout {
+    padding: 9px 16px;
+    border: 1px solid var(--green);
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.tools-header nav .tools-logout:hover {
+    background: var(--green);
+    color: #fff;
+    text-decoration: none;
+}
+
 .tools-main {
-    width: min(1120px, 92%);
+    width: min(1200px, 92%);
     margin: 28px auto;
 }
 
@@ -54,19 +92,28 @@ h2 {
     color: var(--navy);
 }
 
+h1 {
+    margin-bottom: 8px;
+    font-size: 28px;
+}
+
 .page-intro,
 .tool-card > p {
     color: #586875;
     line-height: 1.5;
 }
 
+.page-intro {
+    margin-bottom: 22px;
+}
+
 .tool-card {
-    margin: 20px 0;
+    margin: 16px 0;
     padding: 22px;
     background: white;
-    border: 1px solid #d9e0e7;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgb(16 42 67 / 5%);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgb(16 42 67 / 4%);
 }
 
 .tool-card h2 {
@@ -97,6 +144,19 @@ input,
 select {
     width: 100%;
     min-width: 0;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #d4dce4;
+    border-radius: 5px;
+    background: #fff;
+    color: #263238;
+    font: inherit;
+}
+
+input[readonly] {
+    background: #eef2f5;
+    color: #354b5e;
+    cursor: default;
 }
 
 button {
@@ -193,6 +253,10 @@ td {
 th {
     color: var(--navy);
     background: #f3f6f8;
+}
+
+tbody tr:hover {
+    background: #f7faf8;
 }
 
 td button {

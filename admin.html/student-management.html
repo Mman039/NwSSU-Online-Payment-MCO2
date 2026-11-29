@@ -12,11 +12,14 @@
 </head>
 <body data-required-role="cashier">
     <header class="tools-header">
-        <a href="admin-homepage.html">NWSSU Cashier</a>
-        <nav>
+        <a class="tools-brand" href="admin-homepage.html">
+            <img src="../photos/nwssu-logo.png" alt="NWSSU logo">
+            <span>NWSSU</span>
+        </a>
+        <nav aria-label="Main navigation">
             <a href="admin-homepage.html">Dashboard</a>
             <a href="student-management.html" aria-current="page">Student Information</a>
-            <a href="../login.html">Log out</a>
+            <a class="tools-logout" href="../login.html">Log out</a>
         </nav>
     </header>
 
@@ -73,7 +76,7 @@
                     <p>Select a program, year, and semester to load subjects.</p>
                 </fieldset>
                 <label for="bookletQuantity">Number of Booklets
-                    <input id="bookletQuantity" type="number" min="1" step="1" placeholder="Enter number of booklets" required>
+                    <input id="bookletQuantity" type="number" min="1" step="1" readonly aria-readonly="true">
                 </label>
                 <p id="bookletTotal" class="booklet-total" aria-live="polite">₱4.00 per booklet</p>
                 <button id="prepareBooklets" class="booklet-submit" type="submit" disabled>Save Booklet Setup</button>
