@@ -43,7 +43,6 @@ document.addEventListener("DOMContentLoaded", function() {
 
         if (noTransactions) noTransactions.hidden = visibleCount > 0;
     }
-
     searchInput.addEventListener("input", filterTransactions);
     filterSelect.addEventListener("change", filterTransactions);
     document.addEventListener("transaction-data-updated", filterTransactions);

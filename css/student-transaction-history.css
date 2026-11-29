@@ -184,28 +184,6 @@ tbody tr:hover {
     white-space: nowrap;
 }
 
-/* STATUS LABELS */
-.status {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 3px;
-    font-size: 11px;
-    font-weight: bold;
-    white-space: nowrap;
-}
-
-/* CLAIMED */
-.status.claimed {
-    background-color: #E5F4E9;
-    color: var(--green);
-}
-
-/* UNCLAIMED */
-.status.unclaimed {
-    background-color: #FFF3DC;
-    color: #B7791F;
-}
-
 /* RECEIPT LINK */
 td a {
     color: var(--navy);

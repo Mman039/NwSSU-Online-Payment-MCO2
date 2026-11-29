@@ -1,12 +1,15 @@
-// Loads the student's transaction from the server. Pending payments are
-// checked with Xendit before receipt details and purchased items are shown.
+// Loads the transaction from the server. Pending payments are checked with
+// Xendit before receipt details and purchased items are shown.
 document.addEventListener("DOMContentLoaded", async function() {
     const transactionId = new URLSearchParams(window.location.search).get("transactionId");
-    const statusHeading = document.querySelector(".receipt-status h2");
-    const statusMessage = document.querySelector(".receipt-status p");
+    const receiptError = document.querySelector(".receipt-status");
+    const errorHeading = receiptError.querySelector("h2");
+    const errorMessage = receiptError.querySelector("p");
 
     if (!transactionId) {
-        window.location.replace("student-dashboard.html");
+        errorHeading.textContent = "Receipt unavailable";
+        errorMessage.textContent = "No transaction was specified.";
+        receiptError.hidden = false;
         return;
     }
 
@@ -33,11 +36,6 @@ document.addEventListener("DOMContentLoaded", async function() {
         document.getElementById("proofName").textContent = "Xendit Invoice";
         document.getElementById("receiptTotal").textContent =
             PaymentStore.formatPrice(receipt.total);
-
-        statusHeading.textContent = receipt.status;
-        statusMessage.textContent = receipt.statusCode === "paid"
-            ? "Xendit has confirmed your payment."
-            : "Your order is saved. Payment confirmation will update here when Xendit verifies it.";
 
         const products = document.getElementById("purchasedProducts");
         receipt.items.forEach(function(item) {
@@ -67,7 +65,8 @@ document.addEventListener("DOMContentLoaded", async function() {
         });
     } catch (error) {
         console.error("Could not load payment receipt:", error);
-        statusHeading.textContent = "Unable to load receipt";
-        statusMessage.textContent = error.message;
+        errorHeading.textContent = "Unable to load receipt";
+        errorMessage.textContent = error.message;
+        receiptError.hidden = false;
     }
 });

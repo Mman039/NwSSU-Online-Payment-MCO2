@@ -1,20 +1,17 @@
-// Shared helpers for displaying transaction dates, amounts, and statuses
-// in student and cashier views.
+// Shared helpers for displaying transaction dates and amounts.
 function formatTransactionDate(value) {
     return new Date(value).toLocaleDateString();
 }
 
 function transactionClaimState(transaction) {
-    if (transaction.statusCode !== "paid") return "pending";
+    if (transaction.statusCode !== "paid") return "unclaimed";
     const claimableItems = transaction.items.filter(function(item) {
         return item.claimStatus !== "not_required";
     });
     if (claimableItems.length === 0) return "not-required";
     return claimableItems.every(function(item) {
-            return item.claimStatus === "claimed";
-        })
-        ? "claimed"
-        : "pending";
+        return item.claimStatus === "claimed";
+    }) ? "claimed" : "unclaimed";
 }
 
 document.addEventListener("DOMContentLoaded", async function() {
@@ -40,11 +37,12 @@ document.addEventListener("DOMContentLoaded", async function() {
                 }).length;
             transactions.forEach(function(transaction) {
                 const row = document.createElement("tr");
-                const state = transactionClaimState(transaction);
-                row.dataset.status = state;
+                const claimState = transactionClaimState(transaction);
+                row.dataset.status = claimState;
                 const values = [
                     formatTransactionDate(transaction.date),
                     transaction.transactionId,
+                    transaction.orNo || "—",
                     transaction.username,
                     transaction.studentNo || transaction.username,
                     transaction.courseProgram || "",
@@ -59,13 +57,13 @@ document.addEventListener("DOMContentLoaded", async function() {
                     row.appendChild(cell);
                 });
                 const statusCell = document.createElement("td");
-                const badge = document.createElement("span");
-                badge.className = "status " + state;
-                badge.textContent = transaction.statusCode !== "paid"
-                    ? transaction.status
-                    : state === "claimed" ? "Claimed"
-                        : state === "not-required" ? "Not required" : "Pending";
-                statusCell.appendChild(badge);
+                const statusBadge = document.createElement("span");
+                statusBadge.className = "status " +
+                    (claimState === "unclaimed" ? "pending" : claimState);
+                statusBadge.textContent = claimState === "claimed"
+                    ? "Claimed"
+                    : claimState === "not-required" ? "Not required" : "Unclaimed";
+                statusCell.appendChild(statusBadge);
                 const receiptCell = document.createElement("td");
                 const receiptLink = document.createElement("a");
                 receiptLink.href = "../student.html/payment-receipt.html?transactionId=" +
@@ -87,7 +85,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             .forEach(function(body) {
                 const row = document.createElement("tr");
                 const cell = document.createElement("td");
-                cell.colSpan = body.closest("#transactionTable") ? 8 : 6;
+                cell.colSpan = body.closest("#transactionTable") ? 10 : 6;
                 cell.textContent = "Unable to load transactions: " + error.message;
                 row.replaceChildren(cell);
                 body.replaceChildren(row);

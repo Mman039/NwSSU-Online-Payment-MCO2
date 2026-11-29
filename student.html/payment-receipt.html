@@ -1,8 +1,8 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<!-- Student receipt page. It asks the server to verify pending Xendit
-     payments and then displays the saved receipt details. -->
+<!-- Shared student and staff receipt page. It verifies pending Xendit
+     payments and displays the saved receipt details. -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,11 +23,7 @@
             <span>NWSSU</span>
         </div>
 
-        <nav>
-            <a href="student-dashboard.html">Dashboard</a>
-            <a href="payment-catalog.html">Catalog</a>
-            <a href="cart.html">Cart</a>
-        </nav>
+        <nav></nav>
 
     </header>
 
@@ -41,9 +37,9 @@
 
         <section class="receipt-card">
 
-            <div class="receipt-status">
-                <h2>Checking payment status</h2>
-                <p>Confirming this transaction with Xendit.</p>
+            <div class="receipt-status" role="alert" hidden>
+                <h2></h2>
+                <p></p>
             </div>
 
             <div class="receipt-details">
@@ -101,7 +97,7 @@
             </div>
 
             <p class="receipt-note">
-                This receipt reflects the payment status recorded by the system and Xendit.
+                This receipt reflects the transaction details recorded by the system.
             </p>
 
         </section>

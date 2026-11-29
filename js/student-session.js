@@ -1,5 +1,5 @@
-// Checks the student's session before protected pages are used, then adds
-// account and logout controls to the page header.
+// Checks the session before the shared receipt is used, then adds account
+// and logout controls to the page header.
 document.addEventListener("DOMContentLoaded", async function() {
     try {
         const response = await Api.request("/api/auth/me");
@@ -14,6 +14,25 @@ document.addEventListener("DOMContentLoaded", async function() {
         const header = document.querySelector(".navbar");
         const nav = header?.querySelector("nav");
         if (!header || !nav || header.querySelector(".logout-button")) return;
+
+        const navLinks = response.user.role === "student"
+            ? [
+                ["Dashboard", "student-dashboard.html"],
+                ["Catalog", "payment-catalog.html"],
+                ["Cart", "cart.html"]
+            ]
+            : [[
+                "Dashboard",
+                response.user.role === "cashier"
+                    ? "../admin.html/admin-homepage.html"
+                    : "../admin2.html/admin2.html"
+            ]];
+        nav.replaceChildren(...navLinks.map(function([label, href]) {
+            const link = document.createElement("a");
+            link.href = href;
+            link.textContent = label;
+            return link;
+        }));
 
         const logoutButton = document.createElement("button");
         logoutButton.type = "button";
