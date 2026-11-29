@@ -96,6 +96,11 @@ body {
     transition: 0.2s;
 }
 
+.notification-button.has-unread {
+    border-color: #c62828;
+    color: #c62828;
+}
+
 .notification-button:hover {
     background-color: #F1F4F8;
     border-color: var(--green);
@@ -106,10 +111,52 @@ body {
     height: 21px;
 }
 
-/* Hide notification number badges */
-.notification-badge,
-.sidebar-badge {
-    display: none !important;
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -6px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    display: grid;
+    place-items: center;
+    border: 2px solid white;
+    border-radius: 999px;
+    background: #c62828;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.notification-badge[hidden] {
+    display: none;
+}
+
+.sidebar-badge:not([hidden]) {
+    display: inline-grid;
+    min-width: 19px;
+    height: 19px;
+    margin-left: 7px;
+    padding: 0 5px;
+    place-items: center;
+    border-radius: 999px;
+    background: #c62828;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.notification-button.has-new-notification {
+    animation: notification-arrived 700ms ease-in-out 2;
+}
+
+@keyframes notification-arrived {
+    50% {
+        transform: scale(1.12);
+        box-shadow: 0 0 0 5px rgb(198 40 40 / 18%);
+    }
 }
 
 /* LOG OUT BUTTON */

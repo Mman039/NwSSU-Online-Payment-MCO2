@@ -1,5 +1,5 @@
 /* Shared navigation and header styles for student pages. The session script
-   adds account and logout controls that use these styles. */
+   adds the logout control at the right side of the header. */
 :root {
     --header-text: #168044;     
     --header-accent: #E6A12E;   
@@ -44,7 +44,7 @@
     color: inherit;
 }
 
-/* LINKS (sit next to the logo; the Log out button is pushed to the far right) */
+/* LINKS (sit next to the logo) */
 .navbar nav {
     flex: 1;
     min-width: 0;
@@ -128,12 +128,9 @@
         font-size: 15px;
     }
 
-    /* keep Log out visible while the links scroll underneath it */
+    /* keep Log out visible beside the scrolling links */
     .navbar .logout-button {
-        position: sticky;
-        right: 0;
         font-size: 13px;
         padding: 6px 10px;
-        box-shadow: -10px 0 8px white;
     }
 }

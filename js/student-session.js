@@ -11,8 +11,9 @@ document.addEventListener("DOMContentLoaded", async function() {
             return;
         }
 
-        const nav = document.querySelector(".navbar nav");
-        if (!nav || nav.querySelector(".logout-button")) return;
+        const header = document.querySelector(".navbar");
+        const nav = header?.querySelector("nav");
+        if (!header || !nav || header.querySelector(".logout-button")) return;
 
         const logoutButton = document.createElement("button");
         logoutButton.type = "button";
@@ -29,7 +30,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                 window.alert(error.message);
             }
         });
-        nav.appendChild(logoutButton);
+        header.appendChild(logoutButton);
 
         const activeLink = nav.querySelector("a.active");
         if (activeLink) {

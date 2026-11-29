@@ -9,9 +9,21 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function renderCart() {
 
-        const items = PaymentStore.getItems();
-
         cartList.replaceChildren();
+
+        let items;
+        try {
+            items = PaymentStore.getItems();
+        } catch (error) {
+            const errorMessage = document.createElement("p");
+            errorMessage.className = "empty-cart";
+            errorMessage.textContent = error.message;
+            cartList.appendChild(errorMessage);
+            total.textContent = PaymentStore.formatPrice(0);
+            checkoutButton.setAttribute("aria-disabled", "true");
+            checkoutButton.classList.add("disabled");
+            return;
+        }
 
         if (items.length === 0) {
 

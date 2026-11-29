@@ -10,7 +10,9 @@ document.addEventListener("DOMContentLoaded", async function() {
             return;
         }
 
-        const logoutLink = document.querySelector('.navbar a[href="../login.html"]');
+        const logoutLink = document.querySelector(
+            '.navbar a[href="../login.html"], .tools-header a[href="../login.html"]'
+        );
         if (logoutLink) {
             logoutLink.addEventListener("click", async function(event) {
                 event.preventDefault();

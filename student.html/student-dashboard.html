@@ -141,7 +141,7 @@
 
                     <div class="total-transactions">
                         <label>Total Transactions</label>
-                        <p>4</p>
+                        <p id="dashboardTransactionTotal">0</p>
                     </div>
 
                 </div>
@@ -161,69 +161,7 @@
                             </tr>
                         </thead>
 
-                        <tbody>
-
-                            <tr>
-                                <td>September 29, 2026</td>
-                                <td>2775280</td>
-                                <td>
-                                    <div class="item-list">
-                                        <span>COR</span>
-                                        <span>Student ID Lace</span>
-                                        <span>School Uniform</span>
-                                        <small>3 Items</small>
-                                    </div>
-                                </td>
-                                <td class="amount">₱540.00</td>
-                                <td><span class="status unclaimed">Unclaimed</span></td>
-                                <td><a href="#">View</a></td>
-                            </tr>
-
-                            <tr>
-                                <td>September 22, 2026</td>
-                                <td>2775275</td>
-                                <td>
-                                    <div class="item-list">
-                                        <span>School Uniform</span>
-                                        <small>1 Item</small>
-                                    </div>
-                                </td>
-                                <td class="amount">₱650.00</td>
-                                <td><span class="status claimed">Claimed</span></td>
-                                <td><a href="#">View</a></td>
-                            </tr>
-
-                            <tr>
-                                <td>September 21, 2026</td>
-                                <td>2775270</td>
-                                <td>
-                                    <div class="item-list">
-                                        <span>Test Booklet</span>
-                                        <small>1 Item</small>
-                                    </div>
-                                </td>
-                                <td class="amount">₱40.00</td>
-                                <td><span class="status claimed">Claimed</span></td>
-                                <td><a href="#">View</a></td>
-                            </tr>
-
-                            <tr>
-                                <td>October 28, 2026</td>
-                                <td>2775267</td>
-                                <td>
-                                    <div class="item-list">
-                                        <span>Student ID Lace</span>
-                                        <span>School Uniform</span>
-                                        <span>Student Handbook</span>
-                                        <small>3 Items</small>
-                                    </div>
-                                </td>
-                                <td class="amount">₱880.00</td>
-                                <td><span class="status claimed">Claimed</span></td>
-                                <td><a href="#">View</a></td>
-                            </tr>
-
-                        </tbody>
+                        <tbody id="dashboardTransactionHistoryBody"></tbody>
 
                     </table>
 
@@ -243,7 +181,7 @@
     <script src="../js/api-client.js"></script>
     <script src="../js/student-dashboard.js"></script>
     <script src="../js/student-profile-data.js"></script>
-    <script src="../js/transaction-data.js"></script>
+    <script src="../js/transaction-history.js"></script>
     <script src="../js/student-session.js"></script>
 
 </body>

@@ -49,9 +49,12 @@
             }
 
             if (entry.id === "test-booklet") {
+                const bookletQuantity = entry.quantity === entry.subjects
+                    ? entry.subjects * 2
+                    : entry.quantity;
                 if (!Number.isInteger(entry.subjects) || entry.subjects < 1 ||
                     !["1st Semester", "2nd Semester"].includes(entry.semester) ||
-                    entry.quantity > entry.subjects) {
+                    bookletQuantity !== entry.subjects * 2) {
                     throw new Error("Saved booklet selection is invalid. Select your semester again.");
                 }
 
@@ -59,7 +62,7 @@
                     ...product,
                     subjects: entry.subjects,
                     semester: entry.semester,
-                    quantity: entry.quantity
+                    quantity: bookletQuantity
                 };
             }
 

@@ -253,11 +253,33 @@ async function loadNotifications() {
     noNotifications.hidden = response.notifications.length !== 0;
     const notificationBadge = document.getElementById("notificationBadge");
     const sidebarBadge = document.getElementById("sidebarNotificationBadge");
+    const notificationButton = document.getElementById("notificationButton");
+    const previousUnreadCount = loadNotifications.previousUnreadCount;
+    const badgeText = unreadCount > 99 ? "99+" : String(unreadCount);
     [notificationBadge, sidebarBadge].forEach((badge) => {
         if (!badge) return;
-        badge.textContent = unreadCount;
+        badge.textContent = badgeText;
         badge.hidden = unreadCount === 0;
     });
+    if (notificationButton) {
+        notificationButton.classList.toggle("has-unread", unreadCount > 0);
+        notificationButton.setAttribute(
+            "aria-label",
+            unreadCount > 0
+                ? `Open notifications, ${unreadCount} unread`
+                : "Open notifications"
+        );
+        if (previousUnreadCount !== undefined && unreadCount > previousUnreadCount) {
+            notificationButton.classList.remove("has-new-notification");
+            void notificationButton.offsetWidth;
+            notificationButton.classList.add("has-new-notification");
+            window.setTimeout(
+                () => notificationButton.classList.remove("has-new-notification"),
+                1500
+            );
+        }
+    }
+    loadNotifications.previousUnreadCount = unreadCount;
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -273,6 +295,22 @@ document.addEventListener("DOMContentLoaded", async () => {
                 await loadNotifications();
             });
         }
+        window.setInterval(async () => {
+            if (document.visibilityState !== "visible") return;
+            try {
+                await loadNotifications();
+            } catch (error) {
+                console.error("Could not refresh payment notifications:", error);
+            }
+        }, 15000);
+        document.addEventListener("visibilitychange", async () => {
+            if (document.visibilityState !== "visible") return;
+            try {
+                await loadNotifications();
+            } catch (error) {
+                console.error("Could not refresh payment notifications:", error);
+            }
+        });
     } catch (error) {
         console.error("Could not load administrator records:", error);
         window.alert("Unable to load administrator records: " + error.message);

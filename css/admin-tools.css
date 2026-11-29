@@ -51,6 +51,7 @@ body {
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
+    margin-right: auto;
 }
 
 .tools-header nav a {
@@ -69,14 +70,16 @@ body {
     text-underline-offset: 7px;
 }
 
-.tools-header nav .tools-logout {
+.tools-header > .tools-logout {
     padding: 9px 16px;
     border: 1px solid var(--green);
     border-radius: 6px;
+    color: var(--green);
     text-decoration: none;
+    font-weight: 700;
 }
 
-.tools-header nav .tools-logout:hover {
+.tools-header > .tools-logout:hover {
     background: var(--green);
     color: #fff;
     text-decoration: none;
