@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Information - NWSSU</title>
+    <title>Student Profile - NWSSU</title>
     <link rel="stylesheet" href="../css/admin-tools.css">
     <link rel="stylesheet" href="../css/theme.css">
     <script src="../js/api-client.js" defer></script>
@@ -18,14 +18,15 @@
         </a>
         <nav aria-label="Main navigation">
             <a href="admin-homepage.html">Dashboard</a>
-            <a href="student-management.html" aria-current="page">Student Information</a>
+            <a href="student-management.html" aria-current="page">Student Profile</a>
+            <a href="booklet-management.html">Booklet Management</a>
             <a class="tools-logout" href="../login.html">Log out</a>
         </nav>
     </header>
 
     <main class="tools-main">
-        <h1>Student Information</h1>
-        <p class="page-intro">Search student records and configure booklet quantities by department, program, year, and semester.</p>
+        <h1>Student Profile</h1>
+        <p class="page-intro">Search student records by name, student number, or program.</p>
         <p id="toolsMessage" class="message" role="status" aria-live="polite"></p>
 
         <section class="tool-card">
@@ -42,58 +43,6 @@
             </div>
         </section>
 
-        <section class="tool-card">
-            <h2>Booklet Information</h2>
-            <form id="bookletForm" class="form-grid booklet-form">
-                <label for="bookletSemester">Semester
-                    <select id="bookletSemester" required>
-                        <option value="">Select semester</option>
-                        <option value="1st Semester">1st Semester</option>
-                        <option value="2nd Semester">2nd Semester</option>
-                    </select>
-                </label>
-                <label for="bookletDepartment">Department
-                    <select id="bookletDepartment" required>
-                        <option value="">Select department</option>
-                    </select>
-                </label>
-                <label for="bookletProgram">Program / Course
-                    <select id="bookletProgram" required disabled>
-                        <option value="">Select program</option>
-                    </select>
-                </label>
-                <label for="bookletYear">Year Level
-                    <select id="bookletYear" required>
-                        <option value="">Select year level</option>
-                        <option value="1">1st year</option>
-                        <option value="2">2nd year</option>
-                        <option value="3">3rd year</option>
-                        <option value="4">4th year</option>
-                    </select>
-                </label>
-                <fieldset id="bookletSubjects" class="subject-options">
-                    <legend>Subjects</legend>
-                    <p>Select a program, year, and semester to load subjects.</p>
-                </fieldset>
-                <label for="bookletQuantity">Number of Booklets
-                    <input id="bookletQuantity" type="number" min="1" step="1" readonly aria-readonly="true">
-                </label>
-                <p id="bookletTotal" class="booklet-total" aria-live="polite">₱4.00 per booklet</p>
-                <button id="prepareBooklets" class="booklet-submit" type="submit" disabled>Save Booklet Setup</button>
-            </form>
-            <p id="bookletConfirmation" class="message" role="status" aria-live="polite"></p>
-            <h2>Configured Booklet Quantities</h2>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr><th>Department</th><th>Program</th><th>Year</th><th>Semester</th><th>Subjects</th><th>Booklets</th></tr>
-                    </thead>
-                    <tbody id="bookletOrderRows">
-                        <tr><td colspan="6">No booklet quantities configured yet.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
     </main>
 </body>
 </html>

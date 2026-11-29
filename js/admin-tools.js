@@ -25,9 +25,11 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     function showMessage(text) {
-        message.textContent = text;
-        confirmation.textContent = "";
-        confirmation.classList.remove("success");
+        if (message) message.textContent = text;
+        if (confirmation) {
+            confirmation.textContent = "";
+            confirmation.classList.remove("success");
+        }
     }
 
     function renderStudents(rows) {
@@ -85,7 +87,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function updateSelectedSubjectCount() {
         const selectedCount = subjectField.querySelectorAll('input[type="checkbox"]:checked').length;
-        quantityInput.value = selectedCount ? String(selectedCount) : "";
+        quantityInput.value = selectedCount ? String(selectedCount * 2) : "";
         submit.disabled = !subjectsLoaded || selectedCount === 0 ||
             !Number.isInteger(Number(quantityInput.value)) ||
             Number(quantityInput.value) < 1;
@@ -130,7 +132,7 @@ document.addEventListener("DOMContentLoaded", function() {
         const selectedCount = subjectField.querySelectorAll('input[type="checkbox"]:checked').length;
         subjectsLoaded = selectedCount > 0;
         quantityInput.value = selectedCount
-            ? String(selectedCount)
+            ? String(selectedCount * 2)
             : "";
         updateSelectedSubjectCount();
     }
@@ -208,7 +210,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
-    departmentSelect.addEventListener("change", function() {
+    if (departmentSelect) departmentSelect.addEventListener("change", function() {
         programSelect.replaceChildren();
         const placeholder = document.createElement("option");
         placeholder.value = "";
@@ -226,12 +228,13 @@ document.addEventListener("DOMContentLoaded", function() {
         loadSubjects();
     });
 
-    programSelect.addEventListener("change", loadSubjects);
-    yearSelect.addEventListener("change", loadSubjects);
-    semesterSelect.addEventListener("change", loadSubjects);
-    searchInput.addEventListener("input", searchStudents);
+    if (programSelect) programSelect.addEventListener("change", loadSubjects);
+    if (yearSelect) yearSelect.addEventListener("change", loadSubjects);
+    if (semesterSelect) semesterSelect.addEventListener("change", loadSubjects);
+    if (searchInput) searchInput.addEventListener("input", searchStudents);
 
-    document.getElementById("bookletForm").addEventListener("submit", async function(event) {
+    const bookletForm = document.getElementById("bookletForm");
+    if (bookletForm) bookletForm.addEventListener("submit", async function(event) {
         event.preventDefault();
         const selectedSubjectIds = Array.from(
             subjectField.querySelectorAll('input[type="checkbox"]:checked'),
@@ -240,7 +243,7 @@ document.addEventListener("DOMContentLoaded", function() {
         const bookletCount = Number(quantityInput.value);
         if (!programSelect.value || !yearSelect.value || !semesterSelect.value ||
             !selectedSubjectIds.length || !Number.isInteger(bookletCount) ||
-            bookletCount !== selectedSubjectIds.length) {
+            bookletCount !== selectedSubjectIds.length * 2) {
             showMessage("Select a program, year, semester, and at least one subject.");
             return;
         }
@@ -261,6 +264,9 @@ document.addEventListener("DOMContentLoaded", function() {
             });
             confirmation.textContent = "Booklet setup saved for this program, year, and semester.";
             confirmation.classList.add("success");
+            subjectField.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+                input.checked = false;
+            });
             await loadConfigurations();
         } catch (error) {
             showMessage(error.message);
@@ -269,7 +275,9 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 
-    renderStudents([]);
-    Promise.all([loadAcademicOptions(), loadConfigurations()])
-        .catch((error) => showMessage(error.message));
+    if (studentRows && searchInput) renderStudents([]);
+    if (bookletForm) {
+        Promise.all([loadAcademicOptions(), loadConfigurations()])
+            .catch((error) => showMessage(error.message));
+    }
 });

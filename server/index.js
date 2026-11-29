@@ -819,7 +819,7 @@ app.get("/api/subjects", authenticate, allowRoles("cashier", "student"), asyncRo
         : result.rows;
     return res.json({
         subjects,
-        bookletCount: configuration.rows[0]?.bookletCount ?? subjects.length,
+        bookletCount: configuration.rows[0]?.bookletCount ?? subjects.length * 2,
         configured: configuration.rowCount > 0
     });
 }));
@@ -852,7 +852,7 @@ app.put("/api/booklet-configurations", authenticate, allowRoles("cashier"), requ
     if (!Number.isSafeInteger(programId) || programId < 1 ||
         !Number.isInteger(yearLevel) || yearLevel < 1 || yearLevel > 4 ||
         !["1st Semester", "2nd Semester"].includes(semester) ||
-        !Number.isInteger(bookletCount) || bookletCount < 1 || bookletCount > 1000 ||
+        !Number.isInteger(bookletCount) || bookletCount < 2 || bookletCount > 2000 ||
         !Array.isArray(rawSubjectIds) || rawSubjectIds.length === 0) {
         return res.status(400).json({ error: "Select a program, year, semester, subjects, and a valid booklet count." });
     }
@@ -860,8 +860,8 @@ app.put("/api/booklet-configurations", authenticate, allowRoles("cashier"), requ
     const subjectIds = rawSubjectIds.map(Number);
     if (subjectIds.some((id) => !Number.isSafeInteger(id) || id < 1) ||
         new Set(subjectIds).size !== subjectIds.length ||
-        bookletCount !== subjectIds.length) {
-        return res.status(400).json({ error: "The booklet quantity must equal the number of checked subjects." });
+        bookletCount !== subjectIds.length * 2) {
+        return res.status(400).json({ error: "The booklet quantity must be twice the number of checked subjects." });
     }
     const validSubjects = await pool.query(
         `SELECT subject_id
@@ -874,7 +874,7 @@ app.put("/api/booklet-configurations", authenticate, allowRoles("cashier"), requ
         return res.status(400).json({ error: "One or more selected subjects do not match that program, year, and semester." });
     }
 
-    const automaticBookletCount = subjectIds.length;
+    const automaticBookletCount = subjectIds.length * 2;
     const result = await pool.query(
         `INSERT INTO booklet_configuration
             (program_id, year_level, semester, subject_ids, booklet_count, updated_by)
@@ -1312,7 +1312,7 @@ app.post(
                         );
                         const expectedBooklets = Number(
                             bookletSetup.rows[0].booklet_count ??
-                            bookletSetup.rows[0].subject_count
+                            bookletSetup.rows[0].subject_count * 2
                         );
                         if (bookletSetup.rows[0].subject_count < 1 ||
                             booklet.quantity !== expectedBooklets) {
@@ -1720,7 +1720,8 @@ async function initializeDatabase() {
             "migrations/008-add-booklet-configurations.sql",
             "migrations/009-align-bs-cs-subject-schedule.sql",
             "migrations/010-remove-obsolete-features-and-align-erd.sql",
-            "migrations/011-repair-receipt-items.sql"
+            "migrations/011-repair-receipt-items.sql",
+            "migrations/012-double-booklet-quantities.sql"
         ]) {
             await client.query(
                 await fs.readFile(path.join(__dirname, migration), "utf8")

@@ -72,8 +72,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 subjectSummary.textContent = "No subjects are configured for your program and year level.";
                 return;
             }
-            if (!Number.isInteger(bookletCount) || bookletCount < 1 ||
-                bookletCount > subjectCount) {
+            if (!Number.isInteger(bookletCount) || bookletCount !== subjectCount * 2) {
                 subjectSummary.textContent = "The Cashier's booklet setup is invalid. Please contact the Cashier.";
                 return;
             }

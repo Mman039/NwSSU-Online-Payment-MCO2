@@ -12,6 +12,7 @@
 - `staff.html/` contains pages for staff members. Staff can buy catalog items,
   submit requests, track claims, and view receipts.
 - `admin.html/` contains the main administrator dashboard and student management tools.
+- The cashier dashboard links to separate Student Profile and Booklet Management pages.
 - `admin2.html/` contains the secondary administrator and claim-management page.
 - `server/` contains the Node.js and Express application. `index.js` starts the
   server and defines the API, `catalog.js` holds trusted item prices,
@@ -33,6 +34,9 @@
    or the server verifies the invoice when the customer returns.
 5. The server saves the paid status, creates an official receipt number and
    OR number, and updates linked student assessments when needed.
+
+Cashier booklet setup calculates two booklets for each selected subject. The
+student catalog and checkout both validate the configured quantity.
 
 ## How role sign-in works
 
