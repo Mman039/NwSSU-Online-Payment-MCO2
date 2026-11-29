@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             const receiptCell = document.createElement("td");
             const receiptLink = document.createElement("a");
             receiptLink.href = "payment-receipt.html?transactionId=" +
-                encodeURIComponent(transaction.transactionId);
+                encodeURIComponent(transaction.purchaseRef || transaction.transactionId);
             receiptLink.textContent = "View";
             receiptCell.appendChild(receiptLink);
             row.append(date, id, itemsCell, amount, paymentStatus, claimStatusCell, receiptCell);

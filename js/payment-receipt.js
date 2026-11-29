@@ -18,7 +18,8 @@ document.addEventListener("DOMContentLoaded", async function() {
         const receipt = response.transaction;
         if (receipt.statusCode === "paid") PaymentStore.saveCart([]);
 
-        document.getElementById("transactionId").textContent = receipt.transactionId;
+        document.getElementById("transactionId").textContent =
+            receipt.purchaseRef || receipt.transactionId;
         document.getElementById("orNumber").textContent =
             receipt.orNo || "Pending payment confirmation";
         document.getElementById("receiptNumber").textContent =

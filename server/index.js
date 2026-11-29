@@ -207,6 +207,15 @@ const transactionSelect = `
     LEFT JOIN payment pay ON pay.purchase_id = p.purchase_id
     LEFT JOIN digital_receipt receipt ON receipt.payment_id = pay.payment_id
     LEFT JOIN purchase_item line ON line.purchase_id = p.purchase_id
+        AND (
+            receipt.receipt_id IS NULL
+            OR EXISTS (
+                SELECT 1
+                FROM receipt_item receipt_line
+                WHERE receipt_line.receipt_id = receipt.receipt_id
+                  AND receipt_line.purchase_item_id = line.purchase_item_id
+            )
+        )
     LEFT JOIN item catalog ON catalog.item_id = line.item_id
     LEFT JOIN office ON office.office_id = catalog.office_id
     LEFT JOIN claim ON claim.purchase_item_id = line.purchase_item_id
@@ -214,7 +223,7 @@ const transactionSelect = `
 
 function serializeTransaction(row) {
     return {
-        transactionId: row.orNo || row.transactionId,
+        transactionId: row.transactionId,
         purchaseRef: row.transactionId,
         orNo: row.orNo,
         username: row.username,
@@ -224,7 +233,6 @@ function serializeTransaction(row) {
         role: row.role,
         date: row.date,
         paidAt: row.paidAt,
-        orNo: row.orNo,
         receiptNo: row.receiptNo,
         paymentMethod: row.paymentMethod,
         status: displayStatus(row.status),
@@ -283,25 +291,24 @@ async function markPaymentPaid(client, invoiceId, transactionId) {
              )`,
             [payment.purchase_id]
         );
-        const receipt = await client.query(
-            `INSERT INTO digital_receipt (payment_id, office_id, receipt_no, receipt_status)
-             SELECT $1::BIGINT, office_id, 'RCPT-' || ($1::BIGINT)::TEXT, 'issued'
-             FROM office
-             WHERE office_name = 'Cashier'
-             ON CONFLICT (payment_id) DO NOTHING
-             RETURNING receipt_id`,
-            [payment.payment_id]
+        await client.query(
+            `WITH receipt AS (
+                 INSERT INTO digital_receipt
+                     (payment_id, office_id, receipt_no, receipt_status)
+                 SELECT $1::BIGINT, office_id, 'RCPT-' || ($1::BIGINT)::TEXT, 'issued'
+                 FROM office
+                 WHERE office_name = 'Cashier'
+                 ON CONFLICT (payment_id) DO UPDATE
+                 SET payment_id = EXCLUDED.payment_id
+                 RETURNING receipt_id
+             )
+             INSERT INTO receipt_item (receipt_id, purchase_item_id)
+             SELECT receipt.receipt_id, purchase_item.purchase_item_id
+             FROM receipt
+             JOIN purchase_item ON purchase_item.purchase_id = $2
+             ON CONFLICT (purchase_item_id) DO NOTHING`,
+            [payment.payment_id, payment.purchase_id]
         );
-        if (receipt.rowCount) {
-            await client.query(
-                `INSERT INTO receipt_item (receipt_id, purchase_item_id)
-                 SELECT $1, purchase_item_id
-                 FROM purchase_item
-                 WHERE purchase_id = $2
-                 ON CONFLICT (purchase_item_id) DO NOTHING`,
-                [receipt.rows[0].receipt_id, payment.purchase_id]
-            );
-        }
         await client.query(
             `INSERT INTO notifications
                 (recipient_id, kind, payment_id, title, message, related_id)
@@ -1160,7 +1167,7 @@ app.post(
 
         const checkoutResult = await pool.query(
             "SELECT xendit_invoice_id FROM payment WHERE transaction_ref = $1",
-            [transaction.transactionId]
+            [transaction.purchaseRef || transaction.transactionId]
         );
         const invoiceId = checkoutResult.rows[0]?.xendit_invoice_id;
         if (!invoiceId) return res.json({ transaction });
@@ -1538,396 +1545,6 @@ app.post(
     })
 );
 
-function uploadDocuments(req, res, next) {
-    upload.array("documents", 5)(req, res, (error) => {
-        if (error instanceof multer.MulterError) {
-            return res.status(400).json({
-                error: error.code === "LIMIT_FILE_SIZE"
-                    ? "One of the documents exceeds the 10 MB limit."
-                    : "The document upload is invalid."
-            });
-        }
-        if (error) return res.status(400).json({ error: error.message });
-        next();
-    });
-}
-
-async function removeUploadedFiles(files) {
-    await Promise.all((files || []).map((file) =>
-        fs.unlink(file.path).catch(() => undefined)
-    ));
-}
-
-app.post(
-    // BUDGET REQUESTS
-    // Staff submit a request and optional PDF/JPG/PNG attachments. The server
-    // saves the files locally, stores their database metadata, and notifies admins.
-    "/api/budget-requests",
-    authenticate,
-    allowRoles("cashier"),
-    uploadDocuments,
-    asyncRoute(async (req, res) => {
-        const department = typeof req.body.department === "string"
-            ? req.body.department.trim()
-            : "";
-        const purpose = typeof req.body.purpose === "string"
-            ? req.body.purpose.trim()
-            : "";
-        const requestedCents = Math.round(Number(req.body.amount) * 100);
-        let neededDate = null;
-
-        if (typeof req.body.dateNeeded === "string" && req.body.dateNeeded.trim()) {
-            const parsed = new Date(req.body.dateNeeded);
-            if (Number.isNaN(parsed.getTime())) {
-                await removeUploadedFiles(req.files);
-                return res.status(400).json({ error: "The needed date is invalid." });
-            }
-            neededDate = parsed.toISOString().slice(0, 10);
-        }
-
-        if (department.length < 2 || purpose.length < 2 ||
-            !Number.isSafeInteger(requestedCents) ||
-            requestedCents < 100) {
-            await removeUploadedFiles(req.files);
-            return res.status(400).json({
-                error: "Department, purpose, and a valid requested amount are required."
-            });
-        }
-
-        const requestId = `BR-${new Date().getUTCFullYear()}-${crypto.randomBytes(5).toString("hex").toUpperCase()}`;
-        const client = await pool.connect();
-        try {
-            await client.query("BEGIN");
-            await client.query(
-                `INSERT INTO budget_requests
-                    (id, requester_id, department, purpose, requested_cents, needed_date)
-                 VALUES ($1, $2, $3, $4, $5, $6)`,
-                [requestId, req.user.id, department, purpose, requestedCents, neededDate]
-            );
-            for (const file of req.files || []) {
-                await client.query(
-                    `INSERT INTO budget_documents
-                        (request_id, original_name, stored_name, mime_type, file_size)
-                     VALUES ($1, $2, $3, $4, $5)`,
-                    [requestId, file.originalname, file.filename, file.mimetype, file.size]
-                );
-            }
-
-            const adminResult = await client.query(
-                "SELECT user_id AS id FROM user_account WHERE role = 'admin'"
-            );
-            for (const admin of adminResult.rows) {
-                await client.query(
-                    `INSERT INTO notifications
-                        (recipient_id, kind, title, message, related_id)
-                     VALUES ($1, 'budget_request', 'New Budget Request',
-                             $2, $3)`,
-                    [
-                        admin.id,
-                        `${req.user.username} submitted a budget request of ₱${(requestedCents / 100).toFixed(2)}.`,
-                        requestId
-                    ]
-                );
-            }
-            await client.query("COMMIT");
-            return res.status(201).json({
-                request: {
-                    id: requestId,
-                    department,
-                    purpose,
-                    requestedAmount: requestedCents / 100,
-                    neededDate,
-                    status: "pending"
-                }
-            });
-        } catch (error) {
-            await client.query("ROLLBACK");
-            await removeUploadedFiles(req.files);
-            throw error;
-        } finally {
-            client.release();
-        }
-    })
-);
-
-app.get("/api/budget-requests", authenticate, asyncRoute(async (req, res) => {
-    const filter = req.user.role === "staff"
-        ? "WHERE b.requester_id = $1"
-        : "";
-    const parameters = req.user.role === "staff" ? [req.user.id] : [];
-
-    const result = await pool.query(
-        `SELECT b.id, u.username AS requester, b.department, b.purpose,
-                b.requested_cents AS "requestedCents", b.needed_date AS "neededDate",
-                b.status, b.decision_note AS "decisionNote",
-                b.created_at AS "createdAt",
-                COALESCE(
-                    json_agg(
-                        json_build_object(
-                            'id', d.id,
-                            'name', d.original_name,
-                            'mimeType', d.mime_type,
-                            'size', d.file_size
-                        ) ORDER BY d.id
-                    ) FILTER (WHERE d.id IS NOT NULL),
-                    '[]'::json
-                ) AS documents
-         FROM budget_requests b
-         JOIN user_account u ON u.user_id = b.requester_id
-         LEFT JOIN budget_documents d ON d.request_id = b.id
-         ${filter}
-         GROUP BY b.id, u.username
-         ORDER BY b.created_at DESC`,
-        parameters
-    );
-
-    return res.json({
-        requests: result.rows.map((row) => ({
-            id: row.id,
-            requester: row.requester,
-            department: row.department,
-            purpose: row.purpose,
-            requestedAmount: row.requestedCents / 100,
-            requestedCents: row.requestedCents,
-            neededDate: row.neededDate,
-            status: row.status,
-            decisionNote: row.decisionNote,
-            createdAt: row.createdAt,
-            documents: row.documents
-        }))
-    });
-}));
-
-app.get(
-    "/api/budget-requests/:requestId/documents/:documentId",
-    authenticate,
-    asyncRoute(async (req, res) => {
-        const result = await pool.query(
-            `SELECT d.original_name, d.stored_name, d.mime_type, b.requester_id
-             FROM budget_documents d
-             JOIN budget_requests b ON b.id = d.request_id
-             WHERE d.request_id = $1 AND d.id = $2`,
-            [req.params.requestId, req.params.documentId]
-        );
-        if (!result.rowCount) return res.status(404).json({ error: "Document not found." });
-        const document = result.rows[0];
-        if (!["admin", "staff"].includes(req.user.role) ||
-            (req.user.role === "staff" && document.requester_id !== req.user.id)) {
-            return res.status(403).json({ error: "You cannot access this document." });
-        }
-        res.setHeader("Content-Type", document.mime_type);
-        res.setHeader("Content-Disposition", `inline; filename*=UTF-8''${encodeURIComponent(document.original_name)}`);
-        return res.sendFile(path.join(uploadRoot, document.stored_name), {
-            dotfiles: "deny"
-        });
-    })
-);
-
-app.patch(
-    "/api/budget-requests/:requestId",
-    authenticate,
-    allowRoles("cashier"),
-    asyncRoute(async (req, res) => {
-        const status = req.body?.status;
-        if (!["approved", "rejected"].includes(status)) {
-            return res.status(400).json({ error: "Status must be approved or rejected." });
-        }
-        const note = typeof req.body?.note === "string"
-            ? req.body.note.trim().slice(0, 2000)
-            : null;
-
-        const result = await pool.query(
-            `UPDATE budget_requests
-             SET status = $1, decision_note = $2, decided_by = $3, decided_at = NOW()
-             WHERE id = $4 AND status = 'pending'
-             RETURNING id`,
-            [status, note, req.user.id, req.params.requestId]
-        );
-        if (!result.rowCount) {
-            return res.status(409).json({ error: "This request is no longer pending." });
-        }
-        return res.json({ success: true });
-    })
-);
-
-app.post(
-    "/api/cash-advances",
-    authenticate,
-    allowRoles("cashier"),
-    uploadDocuments,
-    asyncRoute(async (req, res) => {
-        const department = typeof req.body.department === "string"
-            ? req.body.department.trim()
-            : "";
-        const purpose = typeof req.body.purpose === "string"
-            ? req.body.purpose.trim()
-            : "";
-        const originalCents = Math.round(Number(req.body.originalAdvance) * 100);
-        const expensesCents = Math.round(Number(req.body.totalExpenses) * 100);
-        const returnedCents = Math.round(Number(req.body.cashReturned) * 100);
-
-        if (department.length < 2 || purpose.length < 2 ||
-            !Number.isSafeInteger(originalCents) || originalCents < 100 ||
-            !Number.isSafeInteger(expensesCents) || expensesCents < 0 ||
-            !Number.isSafeInteger(returnedCents) || returnedCents < 0 ||
-            expensesCents + returnedCents !== originalCents) {
-            await removeUploadedFiles(req.files);
-            return res.status(400).json({
-                error: "Check the department, purpose, and advance accounting totals."
-            });
-        }
-
-        const advanceId = `CA-${new Date().getUTCFullYear()}-${crypto.randomBytes(5).toString("hex").toUpperCase()}`;
-        const client = await pool.connect();
-        try {
-            await client.query("BEGIN");
-            await client.query(
-                `INSERT INTO cash_advances
-                    (id, submitter_id, department, purpose,
-                     original_advance_cents, total_expenses_cents, cash_returned_cents)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-                [advanceId, req.user.id, department, purpose,
-                    originalCents, expensesCents, returnedCents]
-            );
-            for (const file of req.files || []) {
-                await client.query(
-                    `INSERT INTO cash_advance_documents
-                        (advance_id, original_name, stored_name, mime_type, file_size)
-                     VALUES ($1, $2, $3, $4, $5)`,
-                    [advanceId, file.originalname, file.filename, file.mimetype, file.size]
-                );
-            }
-            const adminResult = await client.query(
-                "SELECT user_id AS id FROM user_account WHERE role = 'admin'"
-            );
-            for (const admin of adminResult.rows) {
-                await client.query(
-                    `INSERT INTO notifications
-                        (recipient_id, kind, title, message, related_id)
-                     VALUES ($1, 'cash_advance', 'New Cash Advance Return',
-                             $2, $3)`,
-                    [
-                        admin.id,
-                        `${req.user.username} submitted a cash advance return for verification.`,
-                        advanceId
-                    ]
-                );
-            }
-            await client.query("COMMIT");
-            return res.status(201).json({ advance: { id: advanceId, status: "pending" } });
-        } catch (error) {
-            await client.query("ROLLBACK");
-            await removeUploadedFiles(req.files);
-            throw error;
-        } finally {
-            client.release();
-        }
-    })
-);
-
-app.get("/api/cash-advances", authenticate, asyncRoute(async (req, res) => {
-    const filter = req.user.role === "staff"
-        ? "WHERE c.submitter_id = $1"
-        : "";
-    const parameters = req.user.role === "staff" ? [req.user.id] : [];
-    const result = await pool.query(
-        `SELECT c.id, u.username AS submitter, c.department, c.purpose,
-                c.original_advance_cents AS "originalAdvanceCents",
-                c.total_expenses_cents AS "totalExpensesCents",
-                c.cash_returned_cents AS "cashReturnedCents",
-                c.status, c.verification_note AS "verificationNote",
-                c.received_at AS "receivedAt",
-                COALESCE(
-                    json_agg(
-                        json_build_object(
-                            'id', d.id,
-                            'name', d.original_name,
-                            'mimeType', d.mime_type,
-                            'size', d.file_size
-                        ) ORDER BY d.id
-                    ) FILTER (WHERE d.id IS NOT NULL),
-                    '[]'::json
-                ) AS documents
-         FROM cash_advances c
-         JOIN user_account u ON u.user_id = c.submitter_id
-         LEFT JOIN cash_advance_documents d ON d.advance_id = c.id
-         ${filter}
-         GROUP BY c.id, u.username
-         ORDER BY c.received_at DESC`,
-        parameters
-    );
-    return res.json({
-        advances: result.rows.map((row) => ({
-            id: row.id,
-            submitter: row.submitter,
-            department: row.department,
-            purpose: row.purpose,
-            originalAdvance: row.originalAdvanceCents / 100,
-            totalExpenses: row.totalExpensesCents / 100,
-            cashReturned: row.cashReturnedCents / 100,
-            status: row.status,
-            verificationNote: row.verificationNote,
-            receivedAt: row.receivedAt,
-            documents: row.documents
-        }))
-    });
-}));
-
-app.get(
-    "/api/cash-advances/:advanceId/documents/:documentId",
-    authenticate,
-    asyncRoute(async (req, res) => {
-        const result = await pool.query(
-            `SELECT d.original_name, d.stored_name, d.mime_type, c.submitter_id
-             FROM cash_advance_documents d
-             JOIN cash_advances c ON c.id = d.advance_id
-             WHERE d.advance_id = $1 AND d.id = $2`,
-            [req.params.advanceId, req.params.documentId]
-        );
-        if (!result.rowCount) return res.status(404).json({ error: "Document not found." });
-        const document = result.rows[0];
-        if (!["admin", "staff"].includes(req.user.role) ||
-            (req.user.role === "staff" && document.submitter_id !== req.user.id)) {
-            return res.status(403).json({ error: "You cannot access this document." });
-        }
-        res.setHeader("Content-Type", document.mime_type);
-        res.setHeader("Content-Disposition", `inline; filename*=UTF-8''${encodeURIComponent(document.original_name)}`);
-        return res.sendFile(path.join(uploadRoot, document.stored_name), {
-            dotfiles: "deny"
-        });
-    })
-);
-
-app.patch(
-    "/api/cash-advances/:advanceId",
-    authenticate,
-    allowRoles("cashier"),
-    asyncRoute(async (req, res) => {
-        if (!["pending", "verified", "discrepancy"].includes(req.body?.status)) {
-            return res.status(400).json({
-                error: "Status must be pending, verified, or discrepancy."
-            });
-        }
-        const note = typeof req.body.note === "string"
-            ? req.body.note.trim().slice(0, 2000)
-            : null;
-        const result = await pool.query(
-            `UPDATE cash_advances
-             SET status = $1,
-                 verification_note = CASE WHEN $1 = 'pending' THEN NULL ELSE $2 END,
-                 verified_by = CASE WHEN $1 = 'pending' THEN NULL ELSE $3 END,
-                 verified_at = CASE WHEN $1 = 'pending' THEN NULL ELSE NOW() END
-             WHERE id = $4
-             RETURNING id`,
-            [req.body.status, note, req.user.id, req.params.advanceId]
-        );
-        if (!result.rowCount) {
-            return res.status(404).json({ error: "Cash advance return not found." });
-        }
-        return res.json({ success: true });
-    })
-);
-
 app.get("/api/notifications", authenticate, asyncRoute(async (req, res) => {
     const result = await pool.query(
         `SELECT id, kind, title, message, related_id AS "relatedId",
@@ -2102,7 +1719,8 @@ async function initializeDatabase() {
             "migrations/007-link-student-programs.sql",
             "migrations/008-add-booklet-configurations.sql",
             "migrations/009-align-bs-cs-subject-schedule.sql",
-            "migrations/010-remove-obsolete-features-and-align-erd.sql"
+            "migrations/010-remove-obsolete-features-and-align-erd.sql",
+            "migrations/011-repair-receipt-items.sql"
         ]) {
             await client.query(
                 await fs.readFile(path.join(__dirname, migration), "utf8")
