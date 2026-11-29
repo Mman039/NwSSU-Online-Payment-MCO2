@@ -181,7 +181,12 @@ const transactionSelect = `
            ROUND(p.total_amount * 100)::BIGINT AS "totalCents",
            p.purchase_date AS date,
            pay.payment_date AS "paidAt",
-           pay.or_no AS "orNo",
+           COALESCE(
+               pay.or_no,
+               CASE WHEN p.purchase_status = 'paid'
+                    THEN 'OR-' || pay.payment_id::TEXT
+               END
+           ) AS "orNo",
            receipt.receipt_no AS "receiptNo",
            COALESCE(
                json_agg(
@@ -1587,6 +1592,7 @@ app.get("/api/claims", authenticate, allowRoles("asbao"), asyncRoute(async (req,
     const result = await pool.query(
         `SELECT line.purchase_item_id AS "itemId",
                 purchase.purchase_ref AS "transactionId",
+                COALESCE(payment.or_no, 'OR-' || payment.payment_id::TEXT) AS "orNumber",
                 student.student_no AS "studentId",
                 student.full_name AS "studentName",
                 item.product_code AS "productId",
@@ -1597,6 +1603,7 @@ app.get("/api/claims", authenticate, allowRoles("asbao"), asyncRoute(async (req,
                 COALESCE(claim.claim_status, 'unclaimed') AS status
          FROM purchase_item line
          JOIN purchase ON purchase.purchase_id = line.purchase_id
+         LEFT JOIN payment ON payment.purchase_id = purchase.purchase_id
          JOIN user_account account ON account.user_id = purchase.user_id
          JOIN student ON student.student_id = purchase.student_id
          JOIN item ON item.item_id = line.item_id

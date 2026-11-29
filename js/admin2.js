@@ -52,6 +52,7 @@ document.addEventListener("DOMContentLoaded", function() {
         const row = document.createElement("tr");
         const values = [
             purchase.transactionId,
+            purchase.orNumber || "—",
             purchase.studentId,
             purchase.studentName,
             purchase.item,
@@ -105,6 +106,7 @@ document.addEventListener("DOMContentLoaded", function() {
         return records.filter(function(purchase) {
             return [
                 purchase.transactionId,
+                purchase.orNumber,
                 purchase.studentId,
                 purchase.studentName,
                 purchase.item
