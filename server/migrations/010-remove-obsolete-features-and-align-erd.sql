@@ -46,3 +46,7 @@ WHERE fee.program_id IS NULL
 
 ALTER TABLE assessment_item
     ADD COLUMN IF NOT EXISTS fee_id BIGINT REFERENCES program_fee(fee_id);
+
+UPDATE user_account
+SET role = 'cashier'
+WHERE role = 'staff';

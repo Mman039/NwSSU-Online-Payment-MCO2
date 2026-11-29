@@ -1,12 +1,11 @@
 // Main application server. It serves the web pages, checks user sessions,
-// saves purchases, connects Xendit, and handles staff and admin API requests.
+// saves purchases, connects Xendit, and handles role-based API requests.
 require("dotenv").config({ path: require("node:path").resolve(__dirname, "../.env") });
 
 const crypto = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const express = require("express");
-const multer = require("multer");
 const { Pool } = require("pg");
 const { getProductsForRole, normalizeOrder } = require("./catalog");
 const {
@@ -21,25 +20,6 @@ const app = express();
 const projectRoot = path.resolve(__dirname, "..");
 const sessionCookie = "nwssu_session";
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const uploadRoot = path.resolve(__dirname, "../uploads");
-const allowedUploadTypes = new Set([
-    "application/pdf",
-    "image/jpeg",
-    "image/png"
-]);
-
-const upload = multer({
-    dest: uploadRoot,
-    limits: { fileSize: 10 * 1024 * 1024, files: 5 },
-    fileFilter: (_req, file, callback) => {
-        callback(
-            allowedUploadTypes.has(file.mimetype)
-                ? null
-                : new Error("Only PDF, JPG, and PNG files are accepted."),
-            allowedUploadTypes.has(file.mimetype)
-        );
-    }
-});
 
 app.disable("x-powered-by");
 app.use((req, res, next) => {
@@ -74,7 +54,7 @@ function setSessionCookie(res, token) {
 }
 
 function normalizeRole(role) {
-    if (role === "admin" || role === "staff") return "cashier";
+    if (role === "admin") return "cashier";
     if (role === "admin2") return "asbao";
     return role;
 }
@@ -359,8 +339,7 @@ async function markPaymentFailed(transactionId) {
 async function synchronizeCatalog() {
     const productsByCode = new Map();
     for (const product of [
-        ...getProductsForRole("student"),
-        ...getProductsForRole("staff")
+        ...getProductsForRole("student")
     ]) {
         productsByCode.set(product.id, product);
     }
@@ -726,73 +705,6 @@ app.delete("/api/students/:studentId", authenticate, allowRoles("cashier"), requ
         throw error;
     } finally {
         client.release();
-    }
-}));
-
-app.get("/api/employees", authenticate, allowRoles("cashier"), asyncRoute(async (req, res) => {
-    const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 100) : "";
-    const result = await pool.query(
-        `SELECT account.user_id AS id, account.username, account.role,
-                administrator.full_name AS "fullName",
-                administrator.employee_no AS "employeeNo",
-                administrator.position
-         FROM user_account account
-         JOIN administrator ON administrator.user_id = account.user_id
-         WHERE account.role = 'staff'
-           AND account.account_status = 'active'
-           AND (
-                $1 = ''
-                OR administrator.full_name ILIKE '%' || $1 || '%'
-                OR administrator.employee_no ILIKE '%' || $1 || '%'
-                OR account.username ILIKE '%' || $1 || '%'
-           )
-         ORDER BY administrator.employee_no`,
-        [search]
-    );
-    return res.json({ employees: result.rows });
-}));
-
-app.put("/api/employees/:userId", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
-    const employeeNo = typeof req.body?.employeeNo === "string"
-        ? req.body.employeeNo.trim()
-        : "";
-    if (!/^\d+$/.test(req.params.userId) || !employeeNo || employeeNo.length > 30) {
-        return res.status(400).json({ error: "Enter a valid employee ID." });
-    }
-    try {
-        const identifierCollision = await pool.query(
-            `SELECT
-                EXISTS (
-                    SELECT 1 FROM student
-                    WHERE LOWER(student_no) = LOWER($1)
-                )
-                OR EXISTS (
-                    SELECT 1 FROM user_account
-                    WHERE LOWER(username) = LOWER($1) AND user_id <> $2
-                ) AS collision`,
-            [employeeNo, req.params.userId]
-        );
-        if (identifierCollision.rows[0].collision) {
-            return res.status(409).json({ error: "That employee ID is already used by another account." });
-        }
-        const result = await pool.query(
-            `UPDATE administrator
-             SET employee_no = $1
-             WHERE user_id = $2
-               AND EXISTS (
-                   SELECT 1 FROM user_account
-                   WHERE user_id = $2 AND role IN ('staff', 'admin', 'admin2')
-               )
-             RETURNING user_id`,
-            [employeeNo, req.params.userId]
-        );
-        if (!result.rowCount) return res.status(404).json({ error: "Employee account not found." });
-        return res.json({ success: true });
-    } catch (error) {
-        if (error.code === "23505") {
-            return res.status(409).json({ error: "That employee ID is already assigned." });
-        }
-        throw error;
     }
 }));
 
@@ -1205,8 +1117,8 @@ app.post("/api/auth/logout", requireJsonAndSameOrigin, authenticate, asyncRoute(
 }));
 
 // TRANSACTION API
-// Students see only their own purchases. Staff and administrator roles receive
-// the broader view allowed by their account. Receipt and claim details are
+// Students see only their own purchases. Cashier and ASBAO roles receive
+// their broader approved views. Receipt and claim details are
 // loaded together so the browser receives one complete transaction object.
 app.get("/api/transactions", authenticate, asyncRoute(async (req, res) => {
     const filter = req.user.role === "student" ? "WHERE p.user_id = $1" : "";
@@ -1232,7 +1144,7 @@ app.get("/api/transactions/:transactionId", authenticate, asyncRoute(async (req,
 app.post(
     "/api/transactions/:transactionId/verify",
     authenticate,
-    allowRoles("student", "staff", "admin", "admin2"),
+    allowRoles("student", "cashier", "asbao"),
     asyncRoute(async (req, res) => {
         const transaction = await loadTransaction(req.params.transactionId, req.user);
         if (!transaction) return res.status(404).json({ error: "Transaction not found." });
@@ -1300,7 +1212,7 @@ app.post(
     // the database purchase, then asks Xendit to create a GCash-only invoice.
     "/api/checkout-sessions",
     authenticate,
-    allowRoles("student", "staff"),
+    allowRoles("student"),
     asyncRoute(async (req, res) => {
         // Rebuild the order from the server catalog instead of trusting prices
         // from the browser; this prevents edited cart data changing the amount.
@@ -1568,12 +1480,8 @@ app.post(
         }
 
         const appUrl = (process.env.APP_URL || `http://localhost:${process.env.PORT || 3000}`).replace(/\/+$/, "");
-        const receiptPath = req.user.role === "staff"
-            ? "/staff.html/staff-receipt.html"
-            : "/student.html/payment-receipt.html";
-        const paymentPath = req.user.role === "staff"
-            ? "/staff.html/staff-payment.html"
-            : "/student.html/payment.html";
+        const receiptPath = "/student.html/payment-receipt.html";
+        const paymentPath = "/student.html/payment.html";
         const successUrl = new URL(receiptPath, appUrl);
         successUrl.searchParams.set("transactionId", transactionId);
         const cancelUrl = new URL(paymentPath, appUrl);
@@ -2141,11 +2049,10 @@ app.use(asyncRoute(async (req, res, next) => {
     if (!session) return res.redirect("/login.html");
 
     const receiptViewer = [
-        "/student.html/payment-receipt.html",
-        "/staff.html/staff-receipt.html"
+        "/student.html/payment-receipt.html"
     ].includes(req.path);
     const roleIsAllowed = session.user.role === section.role ||
-        (receiptViewer && ["admin", "admin2"].includes(session.user.role));
+        (receiptViewer && ["cashier", "asbao"].includes(session.user.role));
     if (!roleIsAllowed) return res.sendStatus(403);
     next();
 }));
@@ -2207,7 +2114,6 @@ async function initializeDatabase() {
     } finally {
         client.release();
     }
-    await fs.mkdir(uploadRoot, { recursive: true });
 
     const accounts = [
         ["2024-1001-1", "student", "testpassword123", "Student One", "1"],
@@ -2256,7 +2162,7 @@ async function initializeDatabase() {
     }
 
     await pool.query(
-        "UPDATE user_account SET account_status = 'inactive' WHERE username IN ('student', 'staff')"
+        "UPDATE user_account SET account_status = 'inactive' WHERE username = 'student'"
     );
 
     for (const [username, fullName, courseProgram, yearLevel, contactNo, email, address] of [
@@ -2299,7 +2205,7 @@ async function initializeDatabase() {
     ]) {
         await pool.query(
             `INSERT INTO administrator (user_id, full_name, position, employee_no)
-             SELECT user_id, '${fullName}', 'Staff', '${username}'
+             SELECT user_id, '${fullName}', 'Cashier', '${username}'
              FROM user_account
              WHERE username = '${username}' AND role = 'cashier'
              ON CONFLICT (user_id) DO UPDATE

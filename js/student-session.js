@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         const response = await Api.request("/api/auth/me");
         const isReceiptViewer = window.location.pathname.endsWith(
             "/student.html/payment-receipt.html"
-        ) && ["cashier", "asbao", "admin", "admin2"].includes(response.user.role);
+        ) && ["student", "cashier", "asbao"].includes(response.user.role);
         if (response.user.role !== "student" && !isReceiptViewer) {
             window.location.replace("../login.html");
             return;

@@ -36,7 +36,6 @@ document.addEventListener("DOMContentLoaded", function() {
                 student: "student.html/student-homepage.html",
                 cashier: "admin.html/admin-homepage.html",
                 asbao: "admin2.html/admin2.html",
-                staff: "admin.html/admin-homepage.html",
                 admin: "admin.html/admin-homepage.html",
                 admin2: "admin2.html/admin2.html"
             };

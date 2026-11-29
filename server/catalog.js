@@ -19,24 +19,8 @@ const studentProducts = [
     { id: "test-booklet", name: "Test Booklet (Blue Book)", priceCents: 400 }
 ];
 
-const staffProducts = [
-    { id: "id-replacement", name: "ID", priceCents: 6000 },
-    { id: "id-lace", name: "Student ID Lace", priceCents: 8000, claimOffice: "ASBAO" },
-    { id: "medical-certificate", name: "Medical Certificate", priceCents: 2000 },
-    { id: "turn-it-in", name: "Turn it in", priceCents: 100000 },
-    { id: "university-oval", name: "University Oval", priceCents: 300000 },
-    { id: "bdc", name: "BDC", priceCents: 150000 },
-    { id: "socio", name: "Socio", priceCents: 200000 },
-    { id: "tables", name: "Tables", priceCents: 1000 },
-    { id: "chairs", name: "Chairs", priceCents: 500 },
-    { id: "gym", name: "Gym", priceCents: 4000 },
-    { id: "motorcycle-gate-pass", name: "Gate Pass - Motorcycle", priceCents: 5000 },
-    { id: "car-gate-pass", name: "Gate Pass - Car", priceCents: 7500 }
-];
-
 function getProductsForRole(role) {
     if (role === "student") return studentProducts;
-    if (role === "staff") return staffProducts;
     return [];
 }
 

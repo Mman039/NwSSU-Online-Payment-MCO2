@@ -17,14 +17,11 @@ test("order totals use server-side prices and role-specific catalogs", () => {
     ]);
     assert.equal(studentOrder.totalCents, 6000 + 1600);
 
-    const staffOrder = normalizeOrder("staff", [{ id: "university-oval", quantity: 1 }]);
-    assert.equal(staffOrder.totalCents, 300000);
 });
 
 test("order validation rejects unknown products and invalid quantities", () => {
     assert.throws(() => normalizeOrder("student", [{ id: "not-a-product", quantity: 1 }]));
     assert.throws(() => normalizeOrder("student", [{ id: "cor", quantity: 0 }]));
-    assert.throws(() => normalizeOrder("staff", [{ id: "cor", quantity: 1 }]));
 });
 
 test("passwords are salted and verified without storing plain text", async () => {

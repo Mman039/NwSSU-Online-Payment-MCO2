@@ -1,5 +1,5 @@
 // Shared helpers for displaying transaction dates, amounts, and statuses
-// in student, staff, and administrator views.
+// in student and cashier views.
 function formatTransactionDate(value) {
     return new Date(value).toLocaleDateString();
 }
@@ -20,12 +20,7 @@ function transactionClaimState(transaction) {
 document.addEventListener("DOMContentLoaded", async function() {
     try {
         const response = await Api.request("/api/transactions");
-        const isStaffPage = window.location.pathname.includes("/staff.html/");
-        const transactions = isStaffPage
-            ? response.transactions.filter(function(transaction) {
-                return transaction.role === "student";
-            })
-            : response.transactions;
+        const transactions = response.transactions;
         const adminTableBody = document.querySelector("#transactionTable tbody");
 
         if (adminTableBody) {
@@ -73,11 +68,8 @@ document.addEventListener("DOMContentLoaded", async function() {
                 statusCell.appendChild(badge);
                 const receiptCell = document.createElement("td");
                 const receiptLink = document.createElement("a");
-                receiptLink.href = transaction.role === "staff"
-                    ? "../staff.html/staff-receipt.html?transactionId=" +
-                        encodeURIComponent(transaction.transactionId)
-                    : "../student.html/payment-receipt.html?transactionId=" +
-                        encodeURIComponent(transaction.transactionId);
+                receiptLink.href = "../student.html/payment-receipt.html?transactionId=" +
+                    encodeURIComponent(transaction.transactionId);
                 receiptLink.textContent = "View Receipt";
                 receiptCell.appendChild(receiptLink);
                 row.append(statusCell, receiptCell);
@@ -89,53 +81,9 @@ document.addEventListener("DOMContentLoaded", async function() {
             document.dispatchEvent(new Event("transaction-data-updated"));
         }
 
-        const staffTableBody = document.querySelector("#transactions .transaction-list tbody");
-        if (staffTableBody) {
-            staffTableBody.replaceChildren();
-            transactions.forEach(function(transaction) {
-                const row = document.createElement("tr");
-                const date = document.createElement("td");
-                date.textContent = formatTransactionDate(transaction.date);
-                const id = document.createElement("td");
-                id.textContent = transaction.transactionId;
-                const itemCell = document.createElement("td");
-                const itemList = document.createElement("div");
-                itemList.className = "item-list";
-                transaction.items.forEach(function(item) {
-                    const label = document.createElement("span");
-                    label.textContent = item.name + " × " + item.quantity;
-                    itemList.appendChild(label);
-                });
-                itemCell.appendChild(itemList);
-                const amount = document.createElement("td");
-                amount.className = "amount";
-                amount.textContent = "₱" + transaction.total.toFixed(2);
-                const statusCell = document.createElement("td");
-                const badge = document.createElement("span");
-                const state = transactionClaimState(transaction);
-                badge.className = "status " +
-                    (state === "claimed" || state === "not-required" ? "claimed" : "unclaimed");
-                badge.textContent = transaction.statusCode !== "paid"
-                    ? transaction.status
-                    : state === "claimed" ? "Claimed"
-                        : state === "not-required" ? "Not required" : "Unclaimed";
-                statusCell.appendChild(badge);
-                const actionCell = document.createElement("td");
-                const link = document.createElement("a");
-                link.href = "staff-receipt.html?transactionId=" +
-                    encodeURIComponent(transaction.transactionId);
-                link.textContent = "View Receipt";
-                actionCell.appendChild(link);
-                row.append(date, id, itemCell, amount, statusCell, actionCell);
-                staffTableBody.appendChild(row);
-            });
-
-            const total = document.querySelector("#transactions .total-transactions p");
-            if (total) total.textContent = transactions.length;
-        }
     } catch (error) {
         console.error("Could not load transaction records:", error);
-        document.querySelectorAll("#transactionTable tbody, #transactions .transaction-list tbody")
+        document.querySelectorAll("#transactionTable tbody")
             .forEach(function(body) {
                 const row = document.createElement("tr");
                 const cell = document.createElement("td");
