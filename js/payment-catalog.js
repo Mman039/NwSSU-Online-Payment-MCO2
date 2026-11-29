@@ -69,7 +69,8 @@ document.addEventListener("DOMContentLoaded", function() {
             subjectCount = result.subjects.length;
             bookletCount = Number(result.bookletCount);
             if (!subjectCount) {
-                subjectSummary.textContent = "No subjects are configured for your program and year level.";
+                subjectSummary.textContent =
+                    "No booklets are available for your program and year level this semester.";
                 return;
             }
             if (!Number.isInteger(bookletCount) || bookletCount !== subjectCount * 2) {

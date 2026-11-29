@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function updateTotal() {
         const quantity = Number(quantityInput.value);
-        total.textContent = Number.isInteger(quantity) && quantity > 0
+        total.textContent = Number.isInteger(quantity) && quantity >= 0
             ? `${quantity} booklet${quantity === 1 ? "" : "s"} × ₱4.00 = ₱${(quantity * 4).toFixed(2)}`
             : "₱4.00 per booklet";
     }
@@ -88,9 +88,7 @@ document.addEventListener("DOMContentLoaded", function() {
     function updateSelectedSubjectCount() {
         const selectedCount = subjectField.querySelectorAll('input[type="checkbox"]:checked').length;
         quantityInput.value = selectedCount ? String(selectedCount * 2) : "";
-        submit.disabled = !subjectsLoaded || selectedCount === 0 ||
-            !Number.isInteger(Number(quantityInput.value)) ||
-            Number(quantityInput.value) < 1;
+        submit.disabled = !subjectsLoaded;
         updateTotal();
     }
 
@@ -121,7 +119,7 @@ document.addEventListener("DOMContentLoaded", function() {
             input.value = subject.id;
             input.checked = selectedIds
                 ? selectedSet.has(String(subject.id))
-                : true;
+                : false;
             input.addEventListener("change", updateSelectedSubjectCount);
             label.append(input, document.createTextNode(
                 ` ${subject.code ? `${subject.code} - ` : ""}${subject.title}`
@@ -129,11 +127,7 @@ document.addEventListener("DOMContentLoaded", function() {
             subjectField.append(label);
         });
 
-        const selectedCount = subjectField.querySelectorAll('input[type="checkbox"]:checked').length;
-        subjectsLoaded = selectedCount > 0;
-        quantityInput.value = selectedCount
-            ? String(selectedCount * 2)
-            : "";
+        subjectsLoaded = true;
         updateSelectedSubjectCount();
     }
 
@@ -159,7 +153,7 @@ document.addEventListener("DOMContentLoaded", function() {
             if (requestId !== subjectRequest) return;
             subjects = result.subjects;
             renderSubjects(
-                result.configured ? result.subjects.map((subject) => subject.id) : null,
+                result.selectedSubjectIds,
                 result.bookletCount,
                 "No subjects are assigned to this program, year level, and semester."
             );
@@ -240,11 +234,11 @@ document.addEventListener("DOMContentLoaded", function() {
             subjectField.querySelectorAll('input[type="checkbox"]:checked'),
             (input) => Number(input.value)
         );
-        const bookletCount = Number(quantityInput.value);
+        const bookletCount = Number(quantityInput.value || 0);
         if (!programSelect.value || !yearSelect.value || !semesterSelect.value ||
-            !selectedSubjectIds.length || !Number.isInteger(bookletCount) ||
+            !subjectsLoaded || !Number.isInteger(bookletCount) ||
             bookletCount !== selectedSubjectIds.length * 2) {
-            showMessage("Select a program, year, semester, and at least one subject.");
+            showMessage("Select a program, year, and semester, then verify the booklet quantity.");
             return;
         }
         submit.disabled = true;

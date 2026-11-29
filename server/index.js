@@ -817,14 +817,17 @@ app.get("/api/subjects", authenticate, allowRoles("cashier", "student"), asyncRo
          WHERE program_id = $1 AND year_level = $2 AND semester = $3`,
         [programId, yearLevel, semester]
     );
-    const configuredSubjects = configuration.rows[0]?.subjectIds;
-    const subjects = configuredSubjects
-        ? result.rows.filter((subject) =>
-            configuredSubjects.some((id) => String(id) === String(subject.id))
-        )
-        : result.rows;
+    const configuredSubjects = configuration.rows[0]?.subjectIds ?? null;
+    const subjects = req.user.role === "cashier"
+        ? result.rows
+        : configuredSubjects
+            ? result.rows.filter((subject) =>
+                configuredSubjects.some((id) => String(id) === String(subject.id))
+            )
+            : [];
     return res.json({
         subjects,
+        selectedSubjectIds: configuredSubjects,
         bookletCount: configuration.rows[0]?.bookletCount ?? subjects.length * 2,
         configured: configuration.rowCount > 0
     });
@@ -858,9 +861,9 @@ app.put("/api/booklet-configurations", authenticate, allowRoles("cashier"), requ
     if (!Number.isSafeInteger(programId) || programId < 1 ||
         !Number.isInteger(yearLevel) || yearLevel < 1 || yearLevel > 4 ||
         !["1st Semester", "2nd Semester"].includes(semester) ||
-        !Number.isInteger(bookletCount) || bookletCount < 2 || bookletCount > 2000 ||
-        !Array.isArray(rawSubjectIds) || rawSubjectIds.length === 0) {
-        return res.status(400).json({ error: "Select a program, year, semester, subjects, and a valid booklet count." });
+        !Number.isInteger(bookletCount) || bookletCount < 0 || bookletCount > 2000 ||
+        !Array.isArray(rawSubjectIds)) {
+        return res.status(400).json({ error: "Select a program, year, and semester with a valid booklet count." });
     }
 
     const subjectIds = rawSubjectIds.map(Number);
@@ -1305,22 +1308,17 @@ app.post(
                             throw new Error("Select the semester for your booklet order.");
                         }
                         const bookletSetup = await pool.query(
-                            `SELECT
-                                 (SELECT COUNT(*)::int FROM subject
-                                  WHERE program_id = $1 AND year_level = $2 AND semester = $3) AS subject_count,
-                                 (SELECT booklet_count FROM booklet_configuration
-                                  WHERE program_id = $1 AND year_level = $2 AND semester = $3) AS booklet_count`,
+                            `SELECT booklet_count
+                             FROM booklet_configuration
+                             WHERE program_id = $1 AND year_level = $2 AND semester = $3`,
                             [
                                 student.rows[0].program_id,
                                 student.rows[0].year_level,
                                 semester
                             ]
                         );
-                        const expectedBooklets = Number(
-                            bookletSetup.rows[0].booklet_count ??
-                            bookletSetup.rows[0].subject_count * 2
-                        );
-                        if (bookletSetup.rows[0].subject_count < 1 ||
+                        const expectedBooklets = Number(bookletSetup.rows[0]?.booklet_count);
+                        if (!bookletSetup.rowCount || expectedBooklets < 1 ||
                             booklet.quantity !== expectedBooklets) {
                             throw new Error("Booklet quantity must match the Cashier's booklet setup for your program, year level, and semester.");
                         }
@@ -1736,7 +1734,8 @@ async function initializeDatabase() {
             "migrations/009-align-bs-cs-subject-schedule.sql",
             "migrations/010-remove-obsolete-features-and-align-erd.sql",
             "migrations/011-repair-receipt-items.sql",
-            "migrations/012-double-booklet-quantities.sql"
+            "migrations/012-double-booklet-quantities.sql",
+            "migrations/013-allow-empty-booklet-configurations.sql"
         ]) {
             await client.query(
                 await fs.readFile(path.join(__dirname, migration), "utf8")
