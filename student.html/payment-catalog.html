@@ -118,26 +118,23 @@
 
                         <div class="product-information">
                             <h3>Test Booklet (Blue Book)</h3>
-                            <p>₱4.00 per booklet | 2 terms per semester</p>
+                            <p>₱4.00 per booklet. The quantity is based on your enrolled subjects.</p>
 
                             <div class="product-options">
-                                <label for="bookletSubjects">Number of Subjects:</label>
-
-                                <input
-                                    type="number"
-                                    id="bookletSubjects"
-                                    min="1"
-                                    step="1"
-                                    placeholder="Enter subjects"
-                                >
-
-                                <p id="bookletCalculation">
-                                    Enter your number of subjects to calculate the total.
-                                </p>
+                                <label for="bookletSemester">Semester</label>
+                                <select id="bookletSemester" required>
+                                    <option value="">Select semester</option>
+                                    <option value="1st Semester">1st Semester</option>
+                                    <option value="2nd Semester">2nd Semester</option>
+                                </select>
+                                <p id="bookletSubjects" aria-live="polite">Select a semester to load your subjects.</p>
+                                <p id="bookletCalculation" aria-live="polite"></p>
                             </div>
                         </div>
 
-                        <button class="add-button" onclick="addBooklet()">+</button>
+                        <button class="add-button" id="addBookletButton" type="button" disabled aria-label="Add booklets">
+                            +
+                        </button>
 
                     </div>
 
@@ -173,7 +170,7 @@
                         </div>
                         <span class="price">₱20.00</span>
                     </div>
-                    
+
                     <div class="product-card">
                         <button class="add-button" onclick="selectProduct('Transcript of Record', 55)">+</button>
                         <div>
@@ -203,7 +200,7 @@
                         <span class="price">₱1000.00</span>
                     </div>
 
-    
+
 
                     <div class="product-card">
                         <button class="add-button" onclick="selectProduct('Chairs', 5)">+</button>
@@ -214,7 +211,7 @@
                         <span class="price">₱5.00</span>
                     </div>
 
-                    
+
 
                     <div class="product-card">
                         <button class="add-button" onclick="selectProduct('Gym', 40)">+</button>

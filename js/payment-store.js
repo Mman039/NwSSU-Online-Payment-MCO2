@@ -48,17 +48,18 @@
                 throw new Error("Saved cart contains an invalid item.");
             }
 
-            // BOOKLET CALCULATION
             if (entry.id === "test-booklet") {
-
-                const subjects = Number.isInteger(entry.subjects) && entry.subjects > 0
-                    ? entry.subjects
-                    : Math.max(1, Math.ceil(entry.quantity / 2));
+                if (!Number.isInteger(entry.subjects) || entry.subjects < 1 ||
+                    !["1st Semester", "2nd Semester"].includes(entry.semester) ||
+                    entry.quantity > entry.subjects) {
+                    throw new Error("Saved booklet selection is invalid. Select your semester again.");
+                }
 
                 return {
                     ...product,
-                    subjects: subjects,
-                    quantity: subjects * 2
+                    subjects: entry.subjects,
+                    semester: entry.semester,
+                    quantity: entry.quantity
                 };
             }
 

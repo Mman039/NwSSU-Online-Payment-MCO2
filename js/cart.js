@@ -65,8 +65,8 @@ document.addEventListener("DOMContentLoaded", function() {
             if (item.id === "test-booklet") {
 
                 description.textContent =
-                    item.subjects + " subjects × 2 terms = " +
-                    item.quantity + " booklets";
+                    item.subjects + " configured subjects in " + item.semester +
+                    " (" + item.quantity + " booklets)";
 
                 row.querySelector(".item-details span").textContent =
                     PaymentStore.formatPrice(item.price) + " per booklet";

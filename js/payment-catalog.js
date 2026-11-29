@@ -42,23 +42,54 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     // BOOKLET PRICE CALCULATION
-    const bookletSubjects = document.getElementById("bookletSubjects");
+    const semesterSelect = document.getElementById("bookletSemester");
+    const subjectSummary = document.getElementById("bookletSubjects");
     const bookletCalculation = document.getElementById("bookletCalculation");
+    const addBookletButton = document.getElementById("addBookletButton");
+    let subjectCount = 0;
+    let bookletCount = 0;
+    let subjectRequest = 0;
 
-    bookletSubjects.addEventListener("input", function() {
-        const subjects = Number(bookletSubjects.value);
-
-        if (!Number.isInteger(subjects) || subjects < 1) {
-            bookletCalculation.textContent =
-                "Enter your number of subjects to calculate the total.";
+    semesterSelect.addEventListener("change", async function() {
+        const requestId = ++subjectRequest;
+        subjectCount = 0;
+        bookletCount = 0;
+        addBookletButton.disabled = true;
+        subjectSummary.textContent = "Loading subjects...";
+        bookletCalculation.textContent = "";
+        if (!semesterSelect.value) {
+            subjectSummary.textContent = "Select a semester to load your subjects.";
             return;
         }
+        try {
+            const result = await Api.request(
+                `/api/subjects?semester=${encodeURIComponent(semesterSelect.value)}`
+            );
+            if (requestId !== subjectRequest) return;
+            subjectCount = result.subjects.length;
+            bookletCount = Number(result.bookletCount);
+            if (!subjectCount) {
+                subjectSummary.textContent = "No subjects are configured for your program and year level.";
+                return;
+            }
+            if (!Number.isInteger(bookletCount) || bookletCount < 1 ||
+                bookletCount > subjectCount) {
+                subjectSummary.textContent = "The Cashier's booklet setup is invalid. Please contact the Cashier.";
+                return;
+            }
+            subjectSummary.textContent = `${subjectCount} subject${subjectCount === 1 ? "" : "s"}: ` +
+                result.subjects.map((subject) => subject.title).join(", ");
+            bookletCalculation.textContent =
+                `${bookletCount} booklets × ₱4.00 = ₱${(bookletCount * 4).toFixed(2)}`;
+            addBookletButton.disabled = false;
+        } catch (error) {
+            if (requestId !== subjectRequest) return;
+            subjectSummary.textContent = error.message;
+        }
+    });
 
-        const booklets = subjects * 2;
-        const total = booklets * 4;
-
-        bookletCalculation.textContent =
-            booklets + " booklets × ₱4.00 = ₱" + total.toFixed(2);
+    addBookletButton.addEventListener("click", function() {
+        window.addBooklet(subjectCount, bookletCount, semesterSelect.value);
     });
 
 });
@@ -102,16 +133,11 @@ window.selectProduct = function(productName, price) {
 
 
 // ADD BOOKLET
-window.addBooklet = function() {
-
-    const subjects = Number(
-        document.getElementById("bookletSubjects").value
-    );
-
+window.addBooklet = function(subjects, booklets, semester) {
     const message = document.getElementById("selection-message");
 
-    if (!Number.isInteger(subjects) || subjects < 1) {
-        message.textContent = "Please enter a valid number of subjects.";
+    if (!Number.isInteger(subjects) || subjects < 1 || !semester) {
+        message.textContent = "Select a semester with configured subjects first.";
         return;
     }
 
@@ -124,23 +150,24 @@ window.addBooklet = function() {
         return;
     }
 
-    const booklets = subjects * 2;
     const total = booklets * product.price;
 
     const cart = PaymentStore.getCart();
 
     const existingItem = cart.find(function(item) {
-        return item.id === "test-booklet";
+        return item.id === "test-booklet" && item.semester === semester;
     });
 
     if (existingItem) {
         existingItem.subjects = subjects;
         existingItem.quantity = booklets;
+        existingItem.semester = semester;
     } else {
         cart.push({
             id: "test-booklet",
             subjects: subjects,
-            quantity: booklets
+            quantity: booklets,
+            semester
         });
     }
 

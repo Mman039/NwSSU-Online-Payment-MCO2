@@ -512,8 +512,13 @@ app.get("/api/students/me", authenticate, allowRoles("student"), asyncRoute(asyn
                 department.department_name AS department,
                 program.program_name AS "programName"
          FROM student
-         LEFT JOIN department ON department.department_id = student.department_id
          LEFT JOIN program ON program.program_id = student.program_id
+             OR (student.program_id IS NULL AND (
+                 LOWER(BTRIM(program.program_code)) = LOWER(BTRIM(student.course_program))
+                 OR LOWER(BTRIM(program.program_name)) = LOWER(BTRIM(student.course_program))
+             ))
+         LEFT JOIN department ON department.department_id =
+             COALESCE(student.department_id, program.department_id)
          WHERE student.user_id = $1`,
         [req.user.id]
     );
@@ -531,9 +536,22 @@ app.get("/api/students", authenticate, allowRoles("cashier"), asyncRoute(async (
         `SELECT student.student_id AS id, student.student_no AS "studentNo",
                 student.full_name AS "fullName", student.email, student.address,
                 student.contact_no AS "contactNo", student.course_program AS "courseProgram",
-                student.year_level AS "yearLevel", account.username
+                student.year_level AS "yearLevel", account.username,
+                COALESCE(student.program_id, program.program_id) AS "programId",
+                COALESCE(student.department_id, program.department_id) AS "departmentId",
+                program.program_code AS "programCode",
+                program.program_name AS "programName",
+                department.department_code AS "departmentCode",
+                department.department_name AS department
          FROM student
          JOIN user_account account ON account.user_id = student.user_id
+         LEFT JOIN program ON program.program_id = student.program_id
+             OR (student.program_id IS NULL AND (
+                 LOWER(BTRIM(program.program_code)) = LOWER(BTRIM(student.course_program))
+                 OR LOWER(BTRIM(program.program_name)) = LOWER(BTRIM(student.course_program))
+             ))
+         LEFT JOIN department ON department.department_id =
+             COALESCE(student.department_id, program.department_id)
          WHERE account.role = 'student'
            AND account.account_status = 'active'
            AND (
@@ -818,14 +836,42 @@ app.get("/api/academic/options", authenticate, allowRoles("cashier"), asyncRoute
     return res.json({ departments: departments.rows, programs: programs.rows });
 }));
 
-app.get("/api/subjects", authenticate, allowRoles("cashier"), asyncRoute(async (req, res) => {
-    const programId = Number(req.query.programId);
-    const yearLevel = Number(req.query.yearLevel);
+app.get("/api/subjects", authenticate, allowRoles("cashier", "student"), asyncRoute(async (req, res) => {
     const semester = typeof req.query.semester === "string" ? req.query.semester : "";
-    if (!Number.isInteger(programId) || programId < 1 ||
-        !Number.isInteger(yearLevel) || yearLevel < 1 || yearLevel > 4 ||
-        !["1st Semester", "2nd Semester"].includes(semester)) {
-        return res.status(400).json({ error: "Select a program, year level, and semester." });
+    if (!["1st Semester", "2nd Semester"].includes(semester)) {
+        return res.status(400).json({ error: "Select a valid semester." });
+    }
+
+    let programId;
+    let yearLevel;
+    if (req.user.role === "student") {
+        const student = await pool.query(
+            `SELECT COALESCE(student.program_id, program.program_id) AS program_id,
+                    student.year_level
+             FROM student
+             LEFT JOIN program ON program.program_id = student.program_id
+                 OR (student.program_id IS NULL AND (
+                     LOWER(BTRIM(program.program_code)) = LOWER(BTRIM(student.course_program))
+                     OR LOWER(BTRIM(program.program_name)) = LOWER(BTRIM(student.course_program))
+                 ))
+             WHERE student.user_id = $1`,
+            [req.user.id]
+        );
+        if (!student.rowCount || !student.rows[0].program_id ||
+            !student.rows[0].year_level) {
+            return res.status(404).json({
+                error: "Your student profile is missing a linked program or year level."
+            });
+        }
+        programId = Number(student.rows[0].program_id);
+        yearLevel = Number(student.rows[0].year_level);
+    } else {
+        programId = Number(req.query.programId);
+        yearLevel = Number(req.query.yearLevel);
+        if (!Number.isInteger(programId) || programId < 1 ||
+            !Number.isInteger(yearLevel) || yearLevel < 1 || yearLevel > 4) {
+            return res.status(400).json({ error: "Select a program and year level." });
+        }
     }
     const result = await pool.query(
         `SELECT subject_id AS id, subject_code AS code, subject_title AS title,
@@ -835,7 +881,91 @@ app.get("/api/subjects", authenticate, allowRoles("cashier"), asyncRoute(async (
          ORDER BY subject_title`,
         [programId, yearLevel, semester]
     );
-    return res.json({ subjects: result.rows });
+    const configuration = await pool.query(
+        `SELECT subject_ids AS "subjectIds", booklet_count AS "bookletCount"
+         FROM booklet_configuration
+         WHERE program_id = $1 AND year_level = $2 AND semester = $3`,
+        [programId, yearLevel, semester]
+    );
+    const configuredSubjects = configuration.rows[0]?.subjectIds;
+    const subjects = configuredSubjects
+        ? result.rows.filter((subject) =>
+            configuredSubjects.some((id) => String(id) === String(subject.id))
+        )
+        : result.rows;
+    return res.json({
+        subjects,
+        bookletCount: configuration.rows[0]?.bookletCount ?? subjects.length,
+        configured: configuration.rowCount > 0
+    });
+}));
+
+app.get("/api/booklet-configurations", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
+    const result = await pool.query(
+        `SELECT config.program_id AS "programId",
+                config.year_level AS "yearLevel",
+                config.semester,
+                config.subject_ids AS "subjectIds",
+                cardinality(config.subject_ids)::int AS "subjectCount",
+                config.booklet_count AS "bookletCount",
+                program.program_name AS "programName",
+                department.department_code AS "departmentCode"
+         FROM booklet_configuration config
+         JOIN program ON program.program_id = config.program_id
+         JOIN department ON department.department_id = program.department_id
+         ORDER BY department.department_code, program.program_name,
+                  config.year_level, config.semester`
+    );
+    return res.json({ configurations: result.rows });
+}));
+
+app.put("/api/booklet-configurations", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
+    const programId = Number(req.body?.programId);
+    const yearLevel = Number(req.body?.yearLevel);
+    const semester = typeof req.body?.semester === "string" ? req.body.semester : "";
+    const bookletCount = Number(req.body?.bookletCount);
+    const rawSubjectIds = req.body?.subjectIds;
+    if (!Number.isSafeInteger(programId) || programId < 1 ||
+        !Number.isInteger(yearLevel) || yearLevel < 1 || yearLevel > 4 ||
+        !["1st Semester", "2nd Semester"].includes(semester) ||
+        !Number.isInteger(bookletCount) || bookletCount < 1 || bookletCount > 1000 ||
+        !Array.isArray(rawSubjectIds) || rawSubjectIds.length === 0) {
+        return res.status(400).json({ error: "Select a program, year, semester, subjects, and a valid booklet count." });
+    }
+
+    const subjectIds = rawSubjectIds.map(Number);
+    if (subjectIds.some((id) => !Number.isSafeInteger(id) || id < 1) ||
+        new Set(subjectIds).size !== subjectIds.length ||
+        bookletCount > subjectIds.length) {
+        return res.status(400).json({ error: "Booklet quantity must be between 1 and the number of selected subjects." });
+    }
+    const validSubjects = await pool.query(
+        `SELECT subject_id
+         FROM subject
+         WHERE program_id = $1 AND year_level = $2 AND semester = $3
+           AND subject_id = ANY($4::BIGINT[])`,
+        [programId, yearLevel, semester, subjectIds]
+    );
+    if (validSubjects.rowCount !== subjectIds.length) {
+        return res.status(400).json({ error: "One or more selected subjects do not match that program, year, and semester." });
+    }
+
+    const result = await pool.query(
+        `INSERT INTO booklet_configuration
+            (program_id, year_level, semester, subject_ids, booklet_count, updated_by)
+         VALUES ($1, $2, $3, $4::BIGINT[], $5, $6)
+         ON CONFLICT (program_id, year_level, semester)
+         DO UPDATE SET subject_ids = EXCLUDED.subject_ids,
+                       booklet_count = EXCLUDED.booklet_count,
+                       updated_by = EXCLUDED.updated_by,
+                       updated_at = NOW()
+         RETURNING program_id AS "programId", year_level AS "yearLevel",
+                   semester, subject_ids AS "subjectIds",
+                   cardinality(subject_ids)::int AS "subjectCount",
+                   booklet_count AS "bookletCount"`,
+        [programId, yearLevel, semester, subjectIds, bookletCount, req.user.id]
+    );
+    return res.json({ configuration: result.rows[0] });
 }));
 
 app.get("/api/program-fees", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
@@ -1218,6 +1348,53 @@ app.post(
                     totalCents: Number(assessment.rows[0].total_cents)
                 };
             } else {
+                const submittedItems = Array.isArray(req.body?.items) ? req.body.items : [];
+                const booklets = submittedItems.filter((item) => item?.id === "test-booklet");
+                if (req.user.role === "student" && booklets.length) {
+                    const student = await pool.query(
+                        `SELECT COALESCE(student.program_id, program.program_id) AS program_id,
+                                student.year_level
+                         FROM student
+                         LEFT JOIN program ON program.program_id = student.program_id
+                             OR (student.program_id IS NULL AND (
+                                 LOWER(BTRIM(program.program_code)) = LOWER(BTRIM(student.course_program))
+                                 OR LOWER(BTRIM(program.program_name)) = LOWER(BTRIM(student.course_program))
+                             ))
+                         WHERE student.user_id = $1`,
+                        [req.user.id]
+                    );
+                    if (!student.rowCount || !student.rows[0].program_id ||
+                        !student.rows[0].year_level) {
+                        throw new Error("Your student profile is missing a linked program or year level.");
+                    }
+
+                    for (const booklet of booklets) {
+                        const semester = booklet.semester;
+                        if (!["1st Semester", "2nd Semester"].includes(semester)) {
+                            throw new Error("Select the semester for your booklet order.");
+                        }
+                        const bookletSetup = await pool.query(
+                            `SELECT
+                                 (SELECT COUNT(*)::int FROM subject
+                                  WHERE program_id = $1 AND year_level = $2 AND semester = $3) AS subject_count,
+                                 (SELECT booklet_count FROM booklet_configuration
+                                  WHERE program_id = $1 AND year_level = $2 AND semester = $3) AS booklet_count`,
+                            [
+                                student.rows[0].program_id,
+                                student.rows[0].year_level,
+                                semester
+                            ]
+                        );
+                        const expectedBooklets = Number(
+                            bookletSetup.rows[0].booklet_count ??
+                            bookletSetup.rows[0].subject_count
+                        );
+                        if (bookletSetup.rows[0].subject_count < 1 ||
+                            booklet.quantity !== expectedBooklets) {
+                            throw new Error("Booklet quantity must match the Cashier's booklet setup for your program, year level, and semester.");
+                        }
+                    }
+                }
                 order = normalizeOrder(req.user.role, req.body?.items);
                 const products = await pool.query(
                     `SELECT item.product_code, item.item_name,
@@ -2008,7 +2185,9 @@ async function initializeDatabase() {
             "migrations/003-add-xendit-invoice.sql",
             "migrations/004-remove-obsolete-payment-provider.sql",
             "migrations/005-add-student-assessments.sql",
-            "migrations/006-add-academic-structure.sql"
+            "migrations/006-add-academic-structure.sql",
+            "migrations/007-link-student-programs.sql",
+            "migrations/008-add-booklet-configurations.sql"
         ]) {
             await client.query(
                 await fs.readFile(path.join(__dirname, migration), "utf8")

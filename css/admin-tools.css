@@ -190,6 +190,43 @@ td button {
     color: #166534;
 }
 
+.subject-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px 14px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #d9e0e7;
+    border-radius: 6px;
+}
+
+.subject-options legend {
+    padding: 0 6px;
+    color: var(--navy);
+    font-weight: 700;
+}
+
+.subject-options p {
+    grid-column: 1 / -1;
+    color: #586875;
+}
+
+.subject-options label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #354b5e;
+    font-size: 14px;
+}
+
+.subject-options input {
+    min-height: auto;
+}
+
+[readonly] {
+    background: #f3f6f8;
+}
+
 [hidden] {
     display: none !important;
 }

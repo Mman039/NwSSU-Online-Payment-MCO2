@@ -93,7 +93,11 @@ document.addEventListener("DOMContentLoaded", async function() {
                     ? { assessmentId: Number(assessmentId) }
                     : {
                     items: items.map(function(item) {
-                        return { id: item.id, quantity: item.quantity };
+                        return {
+                            id: item.id,
+                            quantity: item.quantity,
+                            semester: item.semester
+                        };
                     })
                     }
             });

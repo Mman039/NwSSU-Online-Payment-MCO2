@@ -48,13 +48,19 @@ ALTER TABLE claim
         FOREIGN KEY (admin_id) REFERENCES administrator(admin_id);
 
 DO $$
-DECLARE
-    role_constraint CONSTANT TEXT := 'user_account_role_check';
+DECLARE role_constraint RECORD;
 BEGIN
-    BEGIN
-        ALTER TABLE user_account DROP CONSTRAINT user_account_role_check;
-    EXCEPTION WHEN undefined_object THEN NULL;
-    END;
+    FOR role_constraint IN
+        SELECT conname
+        FROM pg_constraint
+        WHERE conrelid = 'public.user_account'::regclass
+          AND contype = 'c'
+          AND pg_get_constraintdef(oid) ILIKE '%role%'
+    LOOP
+        EXECUTE format('ALTER TABLE public.user_account DROP CONSTRAINT %I',
+                       role_constraint.conname);
+    END LOOP;
+
     UPDATE user_account SET role = 'cashier'
         WHERE role IN ('admin', 'staff');
     UPDATE user_account SET role = 'asbao'

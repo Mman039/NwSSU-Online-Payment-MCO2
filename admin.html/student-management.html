@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Lets administrators maintain student and employee identifiers, configure term fees,
-     create assessments, and download payment reports. -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student and Fee Management - NWSSU</title>
+    <title>Student Information - NWSSU</title>
     <link rel="stylesheet" href="../css/admin-tools.css">
     <link rel="stylesheet" href="../css/theme.css">
     <script src="../js/api-client.js" defer></script>
@@ -14,112 +12,83 @@
 </head>
 <body data-required-role="cashier">
     <header class="tools-header">
-        <a href="admin-homepage.html">NWSSU Admin</a>
+        <a href="admin-homepage.html">NWSSU Cashier</a>
         <nav>
             <a href="admin-homepage.html">Dashboard</a>
-            <a href="student-management.html" aria-current="page">Profiles and Fees</a>
+            <a href="student-management.html" aria-current="page">Student Information</a>
             <a href="../login.html">Log out</a>
         </nav>
     </header>
 
     <main class="tools-main">
-        <h1>Student and Fee Management</h1>
-        <p class="page-intro">Maintain student records, employee IDs, academic terms, and program fees.</p>
+        <h1>Student Information</h1>
+        <p class="page-intro">Search student records and configure booklet quantities by department, program, year, and semester.</p>
         <p id="toolsMessage" class="message" role="status" aria-live="polite"></p>
 
         <section class="tool-card">
-            <h2>Student Profiles</h2>
-            <label class="search-label" for="studentSearch">Search students</label>
-            <input id="studentSearch" type="search" placeholder="Search name, student ID, or program">
+            <h2>Search Student Records</h2>
+            <label class="search-label" for="studentSearch">Student name, student number, or program</label>
+            <input id="studentSearch" type="search" placeholder="Search students" autocomplete="off">
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Student ID</th><th>Name</th><th>Email</th><th>Address</th><th>Program</th><th>Year</th><th>Contact</th><th>Password</th></tr></thead>
+                    <thead>
+                        <tr><th>Student Number</th><th>Name</th><th>Email</th><th>Address</th><th>Department</th><th>Program</th><th>Year</th><th>Contact</th></tr>
+                    </thead>
                     <tbody id="studentRows"></tbody>
                 </table>
             </div>
         </section>
 
         <section class="tool-card">
-            <h2>Academic Terms and Fees</h2>
-            <form id="termForm" class="form-grid compact">
-                <label>Academic year
-                    <input id="academicYear" placeholder="2026-2027" pattern="\d{4}-\d{4}" required>
-                </label>
+            <h2>Booklet Information</h2>
+            <form id="bookletForm" class="form-grid">
                 <label>Semester
-                    <select id="semester" required>
-                        <option value="1st Semester">1st Semester</option>
-                        <option value="2nd Semester">2nd Semester</option>
-                        <option value="Summer">Summer</option>
-                    </select>
-                </label>
-                <button type="submit">Add academic term</button>
-            </form>
-
-            <form id="feeForm" class="form-grid">
-                <label>Term
-                    <select id="feeTerm" required></select>
-                </label>
-                <label>Department
-                    <select id="feeDepartment" required>
-                        <option value="">Select department</option>
-                    </select>
-                </label>
-                <label>Program
-                    <select id="feeProgram" required>
-                        <option value="">Select program</option>
-                    </select>
-                </label>
-                <label>Year level
-                    <select id="feeYear">
-                        <option value="">Select year level</option>
-                        <option value="1">1st year</option><option value="2">2nd year</option>
-                        <option value="3">3rd year</option><option value="4">4th year</option>
-                    </select>
-                </label>
-                <label>Semester
-                    <select id="feeSemester">
+                    <select id="bookletSemester" required>
                         <option value="">Select semester</option>
                         <option value="1st Semester">1st Semester</option>
                         <option value="2nd Semester">2nd Semester</option>
                     </select>
                 </label>
-                <label>Category
-                    <select id="feeCategory" required>
-                        <option value="tuition">Tuition</option>
-                        <option value="miscellaneous">Miscellaneous</option>
-                        <option value="laboratory">Laboratory</option>
-                        <option value="other">Other</option>
+                <label>Department
+                    <select id="bookletDepartment" required>
+                        <option value="">Select department</option>
                     </select>
                 </label>
-                <input id="feeDescription" maxlength="150" placeholder="Fee description" required>
-                <label>Amount (PHP)
-                    <input id="feeAmount" type="number" min="0.01" step="0.01" required>
+                <label>Program / Course
+                    <select id="bookletProgram" required disabled>
+                        <option value="">Select program</option>
+                    </select>
                 </label>
-                <button type="submit">Add fee</button>
+                <label>Year Level
+                    <select id="bookletYear" required>
+                        <option value="">Select year level</option>
+                        <option value="1">1st year</option>
+                        <option value="2">2nd year</option>
+                        <option value="3">3rd year</option>
+                        <option value="4">4th year</option>
+                    </select>
+                </label>
+                <fieldset id="bookletSubjects" class="subject-options">
+                    <legend>Subjects</legend>
+                    <p>Select a program, year, and semester to load subjects.</p>
+                </fieldset>
+                <label>Number of Booklets
+                    <input id="bookletQuantity" type="number" min="1" step="1" placeholder="Enter number of booklets" required>
+                </label>
+                <p id="bookletTotal" class="page-intro" aria-live="polite">₱4.00 per booklet</p>
+                <button id="prepareBooklets" type="submit" disabled>Add</button>
             </form>
+            <p id="bookletConfirmation" class="message" role="status" aria-live="polite"></p>
+            <h2>Configured Booklet Quantities</h2>
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Subject Code</th><th>Subject Title</th><th>Units</th></tr></thead>
-                    <tbody id="subjectRows"></tbody>
+                    <thead>
+                        <tr><th>Department</th><th>Program</th><th>Year</th><th>Semester</th><th>Subjects</th><th>Booklets</th></tr>
+                    </thead>
+                    <tbody id="bookletOrderRows">
+                        <tr><td colspan="6">No booklet quantities configured yet.</td></tr>
+                    </tbody>
                 </table>
-            </div>
-            <div class="form-actions">
-                <button type="button" id="generateAssessments">Generate missing student assessments</button>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead><tr><th>Term</th><th>Program</th><th>Year</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
-                    <tbody id="feeRows"></tbody>
-                </table>
-            </div>
-        </section>
-
-        <section class="tool-card">
-            <h2>Download Reports</h2>
-            <p>Download current transaction and assessment records as CSV files for spreadsheets.</p>
-            <div class="form-actions">
-                <a class="button-link" href="/api/reports/transactions.csv">Transactions CSV</a>
-                <a class="button-link" href="/api/reports/assessments.csv">Assessments CSV</a>
             </div>
         </section>
     </main>
