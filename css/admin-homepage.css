@@ -328,8 +328,6 @@ body {
 
 /* RECORD AND NOTIFICATION SECTIONS */
 #transactions.content-section.active,
-#cashAdvanceReturn.content-section.active,
-#budgetRequests.content-section.active,
 #notifications.content-section.active {
     display: flex;
     flex-direction: column;

@@ -1,239 +1,50 @@
-
-// Connects the administrator page to the server's transaction, notification,
-// budget-request, and cash-advance data, then updates the matching page sections.
-document.addEventListener("DOMContentLoaded", function () {
-
-    // GET ELEMENTS
-    const sidebarLinks = document.querySelectorAll(".sidebar-link");
+// Handles cashier dashboard navigation and transaction table filtering.
+document.addEventListener("DOMContentLoaded", function() {
+    const sidebarLinks = document.querySelectorAll(".sidebar-link[data-section]");
     const contentSections = document.querySelectorAll(".content-section");
     const notificationButton = document.getElementById("notificationButton");
 
-    // SHOW SELECTED SECTION
     function showSection(sectionId) {
-
-        contentSections.forEach(section => {
-            section.classList.remove("active");
+        contentSections.forEach((section) => {
+            section.classList.toggle("active", section.id === sectionId);
         });
-
-        sidebarLinks.forEach(link => {
-            link.classList.remove("active");
+        sidebarLinks.forEach((link) => {
+            link.classList.toggle("active", link.dataset.section === sectionId);
         });
-
-        const selectedSection = document.getElementById(sectionId);
-
-        if (selectedSection) {
-            selectedSection.classList.add("active");
-        }
-
-        const selectedLink = document.querySelector(
-            `.sidebar-link[data-section="${sectionId}"]`
-        );
-
-        if (selectedLink) {
-            selectedLink.classList.add("active");
-        }
     }
 
-    // SIDEBAR NAVIGATION
-    sidebarLinks.forEach(link => {
-
-        link.addEventListener("click", function () {
-
-            const sectionId = this.dataset.section;
-
-            showSection(sectionId);
-
-        });
-
+    sidebarLinks.forEach((link) => {
+        link.addEventListener("click", () => showSection(link.dataset.section));
     });
 
-    // NOTIFICATION BELL NAVIGATION
     if (notificationButton) {
-
-        notificationButton.addEventListener("click", function () {
-
-            showSection("notifications");
-
-        });
-
+        notificationButton.addEventListener("click", () => showSection("notifications"));
     }
 
-    // TABLE SEARCH AND FILTER
-    function setupTableFilter(searchId, filterId, tableId, messageId) {
+    const searchInput = document.getElementById("transactionSearch");
+    const filterSelect = document.getElementById("statusFilter");
+    const transactionTable = document.getElementById("transactionTable");
+    const noTransactions = document.getElementById("noTransactions");
+    if (!searchInput || !filterSelect || !transactionTable) return;
 
-        const searchInput = document.getElementById(searchId);
-        const filterSelect = document.getElementById(filterId);
-        const table = document.getElementById(tableId);
-        const noResults = document.getElementById(messageId);
-
-        if (!searchInput || !filterSelect || !table) {
-            return;
-        }
-
-        function filterRows() {
-
-            const searchValue = searchInput.value.toLowerCase().trim();
-            const selectedStatus = filterSelect.value;
-            const rows = table.querySelectorAll("tbody tr");
-
-            let visibleCount = 0;
-
-            rows.forEach(row => {
-
-                const rowText = row.textContent.toLowerCase();
-                const rowStatus = row.dataset.status;
-
-                const matchesSearch = rowText.includes(searchValue);
-
-                const matchesStatus =
-                    selectedStatus === "all" ||
-                    rowStatus === selectedStatus;
-
-                if (matchesSearch && matchesStatus) {
-
-                    row.style.display = "";
-                    visibleCount++;
-
-                } else {
-
-                    row.style.display = "none";
-
-                }
-
-            });
-
-            if (noResults) {
-                noResults.hidden = visibleCount !== 0;
-            }
-
-        }
-
-        searchInput.addEventListener("input", filterRows);
-        filterSelect.addEventListener("change", filterRows);
-        document.addEventListener("transaction-data-updated", filterRows);
-
-    }
-
-    // STUDENT TRANSACTION FILTER
-    setupTableFilter(
-        "transactionSearch",
-        "statusFilter",
-        "transactionTable",
-        "noTransactions"
-    );
-
-    // NOTIFICATION ELEMENTS
-    const notificationCards = document.querySelectorAll(".notification-card");
-    const notificationFilters = document.querySelectorAll(".notification-filter");
-    const markAllReadButton = document.getElementById("markAllReadButton");
-    const noNotifications = document.getElementById("noNotifications");
-
-    let currentNotificationFilter = "all";
-
-    // UPDATE NOTIFICATION DISPLAY
-    function updateNotifications() {
-
+    function filterTransactions() {
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const selectedStatus = filterSelect.value;
         let visibleCount = 0;
 
-        notificationCards.forEach(card => {
-
-            const isUnread = card.classList.contains("unread");
-
-            const shouldShow =
-                currentNotificationFilter === "all" ||
-                (currentNotificationFilter === "unread" && isUnread);
-
-            card.style.display = shouldShow ? "flex" : "none";
-
-            if (shouldShow) {
-                visibleCount++;
-            }
-
+        transactionTable.querySelectorAll("tbody tr").forEach((row) => {
+            const matchesSearch = row.textContent.toLowerCase().includes(searchValue);
+            const matchesStatus = selectedStatus === "all" ||
+                row.dataset.status === selectedStatus;
+            const visible = matchesSearch && matchesStatus;
+            row.style.display = visible ? "" : "none";
+            if (visible) visibleCount += 1;
         });
 
-        if (noNotifications) {
-            noNotifications.hidden = visibleCount !== 0;
-        }
-
+        if (noTransactions) noTransactions.hidden = visibleCount > 0;
     }
 
-    // NOTIFICATION FILTER BUTTONS
-    notificationFilters.forEach(button => {
-
-        button.addEventListener("click", function () {
-
-            currentNotificationFilter = this.dataset.filter;
-
-            notificationFilters.forEach(filter => {
-                filter.classList.remove("active");
-            });
-
-            this.classList.add("active");
-
-            updateNotifications();
-
-        });
-
-    });
-
-    // MARK ONE NOTIFICATION AS READ
-    notificationCards.forEach(card => {
-
-        card.addEventListener("click", function () {
-
-            const notificationType = this.dataset.notification;
-
-            // Remove unread status
-            this.classList.remove("unread");
-
-            // Remove NEW label
-            const newLabel = this.querySelector(".new-label");
-
-            if (newLabel) {
-                newLabel.remove();
-            }
-
-            // Open related record section
-            if (notificationType === "cashAdvance") {
-
-                showSection("cashAdvanceReturn");
-
-            } else if (notificationType === "budgetRequests") {
-
-                showSection("budgetRequests");
-
-            }
-
-            updateNotifications();
-
-        });
-
-    });
-
-    // MARK ALL NOTIFICATIONS AS READ
-    if (markAllReadButton) {
-
-        markAllReadButton.addEventListener("click", function () {
-
-            notificationCards.forEach(card => {
-
-                card.classList.remove("unread");
-
-                const newLabel = card.querySelector(".new-label");
-
-                if (newLabel) {
-                    newLabel.remove();
-                }
-
-            });
-
-            updateNotifications();
-
-        });
-
-    }
-
-    // INITIAL NOTIFICATION DISPLAY
-    updateNotifications();
-
+    searchInput.addEventListener("input", filterTransactions);
+    filterSelect.addEventListener("change", filterTransactions);
+    document.addEventListener("transaction-data-updated", filterTransactions);
 });
