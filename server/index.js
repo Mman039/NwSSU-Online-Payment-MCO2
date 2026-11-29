@@ -860,7 +860,7 @@ app.get("/api/subjects", authenticate, allowRoles("cashier", "student"), asyncRo
         if (!student.rowCount || !student.rows[0].program_id ||
             !student.rows[0].year_level) {
             return res.status(404).json({
-                error: "Your student profile is missing a linked program or year level."
+                error: "Your program or year level is not linked to an available curriculum. Please contact the Cashier."
             });
         }
         programId = Number(student.rows[0].program_id);
@@ -1365,7 +1365,7 @@ app.post(
                     );
                     if (!student.rowCount || !student.rows[0].program_id ||
                         !student.rows[0].year_level) {
-                        throw new Error("Your student profile is missing a linked program or year level.");
+                        throw new Error("Your program or year level is not linked to an available curriculum. Please contact the Cashier.");
                     }
 
                     for (const booklet of booklets) {
@@ -2187,7 +2187,8 @@ async function initializeDatabase() {
             "migrations/005-add-student-assessments.sql",
             "migrations/006-add-academic-structure.sql",
             "migrations/007-link-student-programs.sql",
-            "migrations/008-add-booklet-configurations.sql"
+            "migrations/008-add-booklet-configurations.sql",
+            "migrations/009-align-bs-cs-subject-schedule.sql"
         ]) {
             await client.query(
                 await fs.readFile(path.join(__dirname, migration), "utf8")
@@ -2248,15 +2249,18 @@ async function initializeDatabase() {
     );
 
     for (const [username, fullName, courseProgram, yearLevel, contactNo, email, address] of [
-        ["2024-1001-1", "Student One", "BSIT", 1, "09171234001", "student.one@example.test", "100 University Avenue, Catbalogan City, Samar"],
+        ["2024-1001-1", "Student One", "BSCS", 1, "09171234001", "student.one@example.test", "100 University Avenue, Catbalogan City, Samar"],
         ["2024-1002-1", "Student Two", "BSCS", 2, "09981234002", "student.two@example.test", "200 University Avenue, Catbalogan City, Samar"],
-        ["2024-1003-1", "Student Three", "BSIS", 3, "09191234003", "student.three@example.test", "300 University Avenue, Catbalogan City, Samar"]
+        ["2024-1003-1", "Student Three", "BSCS", 3, "09191234003", "student.three@example.test", "300 University Avenue, Catbalogan City, Samar"]
     ]) {
         await pool.query(
             `INSERT INTO student
-                (user_id, student_no, full_name, course_program, year_level, contact_no, email, address)
-             SELECT user_id, $2, $3, $4, $5, $6, $7, $8
+                (user_id, student_no, full_name, course_program, year_level, contact_no, email, address,
+                 department_id, program_id)
+             SELECT user_id, $2, $3, $4, $5, $6, $7, $8,
+                    program.department_id, program.program_id
              FROM user_account
+             LEFT JOIN program ON LOWER(BTRIM(program.program_code)) = LOWER(BTRIM($4))
              WHERE username = $1 AND role = 'student'
              ON CONFLICT (user_id) DO UPDATE
              SET student_no = EXCLUDED.student_no,
@@ -2265,7 +2269,9 @@ async function initializeDatabase() {
                  year_level = EXCLUDED.year_level,
                  contact_no = EXCLUDED.contact_no,
                  email = EXCLUDED.email,
-                 address = EXCLUDED.address`,
+                 address = EXCLUDED.address,
+                 department_id = EXCLUDED.department_id,
+                 program_id = EXCLUDED.program_id`,
             [username, username, fullName, courseProgram, yearLevel, contactNo, email, address]
         );
     }

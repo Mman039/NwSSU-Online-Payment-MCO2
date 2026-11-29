@@ -41,25 +41,25 @@
 
         <section class="tool-card">
             <h2>Booklet Information</h2>
-            <form id="bookletForm" class="form-grid">
-                <label>Semester
+            <form id="bookletForm" class="form-grid booklet-form">
+                <label for="bookletSemester">Semester
                     <select id="bookletSemester" required>
                         <option value="">Select semester</option>
                         <option value="1st Semester">1st Semester</option>
                         <option value="2nd Semester">2nd Semester</option>
                     </select>
                 </label>
-                <label>Department
+                <label for="bookletDepartment">Department
                     <select id="bookletDepartment" required>
                         <option value="">Select department</option>
                     </select>
                 </label>
-                <label>Program / Course
+                <label for="bookletProgram">Program / Course
                     <select id="bookletProgram" required disabled>
                         <option value="">Select program</option>
                     </select>
                 </label>
-                <label>Year Level
+                <label for="bookletYear">Year Level
                     <select id="bookletYear" required>
                         <option value="">Select year level</option>
                         <option value="1">1st year</option>
@@ -72,11 +72,11 @@
                     <legend>Subjects</legend>
                     <p>Select a program, year, and semester to load subjects.</p>
                 </fieldset>
-                <label>Number of Booklets
+                <label for="bookletQuantity">Number of Booklets
                     <input id="bookletQuantity" type="number" min="1" step="1" placeholder="Enter number of booklets" required>
                 </label>
-                <p id="bookletTotal" class="page-intro" aria-live="polite">₱4.00 per booklet</p>
-                <button id="prepareBooklets" type="submit" disabled>Add</button>
+                <p id="bookletTotal" class="booklet-total" aria-live="polite">₱4.00 per booklet</p>
+                <button id="prepareBooklets" class="booklet-submit" type="submit" disabled>Save Booklet Setup</button>
             </form>
             <p id="bookletConfirmation" class="message" role="status" aria-live="polite"></p>
             <h2>Configured Booklet Quantities</h2>

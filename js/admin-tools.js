@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", function() {
     let subjects = [];
     let searchRequest = 0;
     let subjectRequest = 0;
+    let subjectsLoaded = false;
 
     function cell(value) {
         const element = document.createElement("td");
@@ -26,6 +27,7 @@ document.addEventListener("DOMContentLoaded", function() {
     function showMessage(text) {
         message.textContent = text;
         confirmation.textContent = "";
+        confirmation.classList.remove("success");
     }
 
     function renderStudents(rows) {
@@ -81,21 +83,29 @@ document.addEventListener("DOMContentLoaded", function() {
             : "₱4.00 per booklet";
     }
 
-    function updateSelectedSubjectCount() {
+    function updateSelectedSubjectCount(resetInvalidQuantity = true) {
         const selectedCount = subjectField.querySelectorAll('input[type="checkbox"]:checked').length;
-        quantityInput.max = String(selectedCount);
+        if (selectedCount) {
+            quantityInput.max = String(selectedCount);
+        } else {
+            quantityInput.removeAttribute("max");
+        }
         const currentQuantity = Number(quantityInput.value);
         if (!selectedCount) {
             quantityInput.value = "";
-        } else if (!Number.isInteger(currentQuantity) || currentQuantity < 1 ||
-                   currentQuantity > selectedCount) {
+        } else if (resetInvalidQuantity &&
+                   (!Number.isInteger(currentQuantity) || currentQuantity < 1 ||
+                    currentQuantity > selectedCount)) {
             quantityInput.value = String(selectedCount);
         }
-        submit.disabled = selectedCount === 0;
+        submit.disabled = !subjectsLoaded || selectedCount === 0 ||
+            !Number.isInteger(Number(quantityInput.value)) ||
+            Number(quantityInput.value) < 1 ||
+            Number(quantityInput.value) > selectedCount;
         updateTotal();
     }
 
-    function renderSubjects(selectedIds, bookletCount) {
+    function renderSubjects(selectedIds, bookletCount, emptyMessage) {
         subjectField.replaceChildren();
         const legend = document.createElement("legend");
         legend.textContent = "Subjects";
@@ -103,8 +113,10 @@ document.addEventListener("DOMContentLoaded", function() {
 
         if (!subjects.length) {
             const note = document.createElement("p");
-            note.textContent = "No subjects found for this program, year level, and semester.";
+            note.textContent = emptyMessage ||
+                "No subjects are assigned to this program, year level, and semester.";
             subjectField.append(note);
+            subjectsLoaded = false;
             quantityInput.value = "";
             quantityInput.removeAttribute("max");
             submit.disabled = true;
@@ -129,18 +141,22 @@ document.addEventListener("DOMContentLoaded", function() {
         });
 
         const selectedCount = subjectField.querySelectorAll('input[type="checkbox"]:checked').length;
+        subjectsLoaded = selectedCount > 0;
         quantityInput.max = String(selectedCount);
         quantityInput.value = selectedCount
             ? String(bookletCount || selectedCount)
             : "";
-        submit.disabled = selectedCount === 0;
-        updateTotal();
+        updateSelectedSubjectCount(false);
     }
 
     async function loadSubjects() {
         const requestId = ++subjectRequest;
         subjects = [];
-        renderSubjects();
+        renderSubjects(
+            null,
+            null,
+            "Select a program, year level, and semester to load subjects."
+        );
         const programId = programSelect.value;
         const yearLevel = yearSelect.value;
         const semester = semesterSelect.value;
@@ -156,10 +172,12 @@ document.addEventListener("DOMContentLoaded", function() {
             subjects = result.subjects;
             renderSubjects(
                 result.configured ? result.subjects.map((subject) => subject.id) : null,
-                result.bookletCount
+                result.bookletCount,
+                "No subjects are assigned to this program, year level, and semester."
             );
         } catch (error) {
             if (requestId !== subjectRequest) return;
+            renderSubjects(null, null, error.message);
             showMessage(error.message);
         }
     }
@@ -225,7 +243,10 @@ document.addEventListener("DOMContentLoaded", function() {
     programSelect.addEventListener("change", loadSubjects);
     yearSelect.addEventListener("change", loadSubjects);
     semesterSelect.addEventListener("change", loadSubjects);
-    quantityInput.addEventListener("input", updateTotal);
+    quantityInput.addEventListener("input", function() {
+        updateTotal();
+        updateSelectedSubjectCount(false);
+    });
     searchInput.addEventListener("input", searchStudents);
 
     document.getElementById("bookletForm").addEventListener("submit", async function(event) {
@@ -242,6 +263,9 @@ document.addEventListener("DOMContentLoaded", function() {
             return;
         }
         submit.disabled = true;
+        message.textContent = "";
+        confirmation.textContent = "";
+        confirmation.classList.remove("success");
         try {
             await Api.request("/api/booklet-configurations", {
                 method: "PUT",
@@ -253,12 +277,13 @@ document.addEventListener("DOMContentLoaded", function() {
                     bookletCount
                 }
             });
-            confirmation.textContent = "Booklet quantity saved for this program and semester.";
+            confirmation.textContent = "Booklet setup saved for this program, year, and semester.";
+            confirmation.classList.add("success");
             await loadConfigurations();
         } catch (error) {
             showMessage(error.message);
         } finally {
-            submit.disabled = false;
+            updateSelectedSubjectCount();
         }
     });
 

@@ -1,4 +1,4 @@
-/* Gives the administrator's profile and fee tools a clear, compact layout
+/* Gives the cashier's record and booklet tools a clear, compact layout
    that remains usable on smaller screens and keeps forms easy to scan. */
 :root {
     --navy: #102a43;
@@ -94,8 +94,13 @@ h2 {
 }
 
 input,
-select,
+select {
+    width: 100%;
+    min-width: 0;
+}
+
 button {
+    min-width: 0;
     min-height: 40px;
     padding: 9px 10px;
     border: 1px solid #bdc9d4;
@@ -113,9 +118,23 @@ button,
     cursor: pointer;
 }
 
+button:focus-visible,
+.button-link:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+    outline: 3px solid #e6a12e;
+    outline-offset: 2px;
+}
+
 button:hover,
 .button-link:hover {
     background: #106a38;
+}
+
+button:disabled {
+    background: #8b9aa7;
+    cursor: not-allowed;
 }
 
 button.secondary {
@@ -194,7 +213,9 @@ td button {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 8px 14px;
+    grid-column: 1 / -1;
     min-width: 0;
+    max-width: 100%;
     padding: 14px;
     border: 1px solid #d9e0e7;
     border-radius: 6px;
@@ -209,6 +230,7 @@ td button {
 .subject-options p {
     grid-column: 1 / -1;
     color: #586875;
+    margin: 0;
 }
 
 .subject-options label {
@@ -217,10 +239,46 @@ td button {
     gap: 7px;
     color: #354b5e;
     font-size: 14px;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
-.subject-options input {
-    min-height: auto;
+.subject-options input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    min-height: 16px;
+    flex: 0 0 16px;
+    padding: 0;
+    border-radius: 3px;
+}
+
+.booklet-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 22px;
+}
+
+.booklet-form > label {
+    min-width: 0;
+}
+
+.booklet-form select,
+.booklet-form input {
+    width: 100%;
+    max-width: 100%;
+    text-overflow: ellipsis;
+}
+
+.booklet-total {
+    align-self: center;
+    margin: 0;
+    color: #354b5e;
+    font-weight: 700;
+}
+
+.booklet-submit {
+    justify-self: end;
+    width: auto;
+    min-width: 190px;
 }
 
 [readonly] {
@@ -239,5 +297,20 @@ td button {
 
     .tool-card {
         padding: 16px;
+    }
+
+    .booklet-form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .subject-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .booklet-total,
+    .booklet-submit {
+        justify-self: stretch;
+        width: 100%;
     }
 }
