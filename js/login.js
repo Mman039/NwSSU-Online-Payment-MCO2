@@ -6,6 +6,17 @@ document.addEventListener("DOMContentLoaded", function() {
 
     if (!loginForm) return;
 
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+    if (passwordInput && togglePassword) {
+        togglePassword.addEventListener("click", function() {
+            const showPassword = passwordInput.type === "password";
+            passwordInput.type = showPassword ? "text" : "password";
+            togglePassword.setAttribute("aria-pressed", String(showPassword));
+            togglePassword.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+        });
+    }
+
     loginForm.addEventListener("submit", async function(event) {
         event.preventDefault();
 
@@ -23,7 +34,9 @@ document.addEventListener("DOMContentLoaded", function() {
 
             const destinations = {
                 student: "student.html/student-homepage.html",
-                staff: "staff.html/staff-homepage.html",
+                cashier: "admin.html/admin-homepage.html",
+                asbao: "admin2.html/admin2.html",
+                staff: "admin.html/admin-homepage.html",
                 admin: "admin.html/admin-homepage.html",
                 admin2: "admin2.html/admin2.html"
             };

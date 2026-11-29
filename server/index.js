@@ -73,6 +73,12 @@ function setSessionCookie(res, token) {
     );
 }
 
+function normalizeRole(role) {
+    if (role === "admin" || role === "staff") return "cashier";
+    if (role === "admin2") return "asbao";
+    return role;
+}
+
 function clearSessionCookie(res) {
     const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
     res.setHeader(
@@ -118,7 +124,11 @@ async function findSessionUser(req, res) {
         return null;
     }
 
-    return { user: result.rows[0], tokenHash };
+    const row = result.rows[0];
+    return {
+        user: { ...row, role: normalizeRole(row.role) },
+        tokenHash
+    };
 }
 
 const authenticate = asyncRoute(async (req, res, next) => {
@@ -168,9 +178,8 @@ function csvCell(value) {
 }
 
 function displayStatus(status) {
-    if (status === "paid") return "Paid";
-    if (status === "failed") return "Payment failed";
-    return "Pending payment";
+    if (status === "paid") return "Fully Paid";
+    return "Unpaid";
 }
 
 function getXenditTestKey() {
@@ -225,7 +234,9 @@ const transactionSelect = `
 
 function serializeTransaction(row) {
     return {
-        transactionId: row.transactionId,
+        transactionId: row.orNo || row.transactionId,
+        purchaseRef: row.transactionId,
+        orNo: row.orNo,
         username: row.username,
         studentNo: row.studentNo,
         courseProgram: row.courseProgram,
@@ -249,8 +260,8 @@ function serializeTransaction(row) {
 
 async function loadTransaction(transactionId, user) {
     const conditions = user.role === "student"
-        ? "WHERE p.purchase_ref = $1 AND p.user_id = $2"
-        : "WHERE p.purchase_ref = $1";
+        ? "WHERE (p.purchase_ref = $1 OR pay.or_no = $1) AND p.user_id = $2"
+        : "WHERE (p.purchase_ref = $1 OR pay.or_no = $1)";
     const parameters = user.role === "student"
         ? [transactionId, user.id]
         : [transactionId];
@@ -311,6 +322,19 @@ async function markPaymentPaid(client, invoiceId, transactionId) {
                 [receipt.rows[0].receipt_id, payment.purchase_id]
             );
         }
+        await client.query(
+            `INSERT INTO notifications
+                (recipient_id, kind, title, message, related_id)
+             SELECT cashier.user_id, 'transaction', 'New Student Payment',
+                    COALESCE(student.full_name, purchase_account.username) || ' made a payment.',
+                    'OR-' || $1::TEXT
+             FROM purchase p
+             JOIN user_account purchase_account ON purchase_account.user_id = p.user_id
+             JOIN user_account cashier ON cashier.role = 'cashier'
+             LEFT JOIN student ON student.student_id = p.student_id
+             WHERE p.purchase_id = $2`,
+            [payment.payment_id, payment.purchase_id]
+        );
     }
 
     return updated.rowCount > 0;
@@ -471,7 +495,9 @@ app.post("/api/auth/login", requireJsonAndSameOrigin, asyncRoute(async (req, res
         [hashSessionToken(token), user.id]
     );
     setSessionCookie(res, token);
-    return res.json({ user: { username: user.username, role: user.role } });
+    return res.json({
+        user: { username: user.username, role: normalizeRole(user.role) }
+    });
 }));
 
 app.get("/api/auth/me", authenticate, (req, res) => {
@@ -482,9 +508,13 @@ app.get("/api/students/me", authenticate, allowRoles("student"), asyncRoute(asyn
     const result = await pool.query(
         `SELECT student_id AS id, student_no AS "studentNo", full_name AS "fullName",
                 email, address, contact_no AS "contactNo",
-                course_program AS "courseProgram", year_level AS "yearLevel"
+                course_program AS "courseProgram", year_level AS "yearLevel",
+                department.department_name AS department,
+                program.program_name AS "programName"
          FROM student
-         WHERE user_id = $1`,
+         LEFT JOIN department ON department.department_id = student.department_id
+         LEFT JOIN program ON program.program_id = student.program_id
+         WHERE student.user_id = $1`,
         [req.user.id]
     );
     if (!result.rowCount) return res.status(404).json({ error: "Student profile not found." });
@@ -495,7 +525,7 @@ app.patch("/api/students/me", authenticate, allowRoles("student"), (req, res) =>
     return res.status(403).json({ error: "Students cannot update their contact information." });
 });
 
-app.get("/api/students", authenticate, allowRoles("admin"), asyncRoute(async (req, res) => {
+app.get("/api/students", authenticate, allowRoles("cashier"), asyncRoute(async (req, res) => {
     const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 100) : "";
     const result = await pool.query(
         `SELECT student.student_id AS id, student.student_no AS "studentNo",
@@ -520,7 +550,7 @@ app.get("/api/students", authenticate, allowRoles("admin"), asyncRoute(async (re
     return res.json({ students: result.rows });
 }));
 
-app.post("/api/students", authenticate, allowRoles("admin"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
+app.post("/api/students", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const fields = readStudentFields(req.body);
     const password = typeof req.body?.password === "string" ? req.body.password : "";
     if (!fields || password.length < 12) {
@@ -577,7 +607,7 @@ app.post("/api/students", authenticate, allowRoles("admin"), requireJsonAndSameO
     }
 }));
 
-app.put("/api/students/:studentId", authenticate, allowRoles("admin"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
+app.put("/api/students/:studentId", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const fields = readStudentFields(req.body);
     if (!fields || !/^\d+$/.test(req.params.studentId)) {
         return res.status(400).json({ error: "Provide a valid student profile." });
@@ -621,7 +651,7 @@ app.put("/api/students/:studentId", authenticate, allowRoles("admin"), requireJs
     return res.json({ success: true });
 }));
 
-app.delete("/api/students/:studentId", authenticate, allowRoles("admin"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
+app.delete("/api/students/:studentId", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     if (!/^\d+$/.test(req.params.studentId)) {
         return res.status(400).json({ error: "Student account ID is invalid." });
     }
@@ -676,7 +706,7 @@ app.delete("/api/students/:studentId", authenticate, allowRoles("admin"), requir
     }
 }));
 
-app.get("/api/employees", authenticate, allowRoles("admin"), asyncRoute(async (req, res) => {
+app.get("/api/employees", authenticate, allowRoles("cashier"), asyncRoute(async (req, res) => {
     const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 100) : "";
     const result = await pool.query(
         `SELECT account.user_id AS id, account.username, account.role,
@@ -699,7 +729,7 @@ app.get("/api/employees", authenticate, allowRoles("admin"), asyncRoute(async (r
     return res.json({ employees: result.rows });
 }));
 
-app.put("/api/employees/:userId", authenticate, allowRoles("admin"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
+app.put("/api/employees/:userId", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const employeeNo = typeof req.body?.employeeNo === "string"
         ? req.body.employeeNo.trim()
         : "";
@@ -743,7 +773,7 @@ app.put("/api/employees/:userId", authenticate, allowRoles("admin"), requireJson
     }
 }));
 
-app.get("/api/academic-terms", authenticate, allowRoles("admin"), asyncRoute(async (_req, res) => {
+app.get("/api/academic-terms", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
     const result = await pool.query(
         `SELECT academic_term_id AS id, academic_year AS "academicYear", semester
          FROM academic_term
@@ -752,7 +782,7 @@ app.get("/api/academic-terms", authenticate, allowRoles("admin"), asyncRoute(asy
     return res.json({ terms: result.rows });
 }));
 
-app.post("/api/academic-terms", authenticate, allowRoles("admin"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
+app.post("/api/academic-terms", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const academicYear = typeof req.body?.academicYear === "string"
         ? req.body.academicYear.trim()
         : "";
@@ -777,7 +807,38 @@ app.post("/api/academic-terms", authenticate, allowRoles("admin"), requireJsonAn
     }
 }));
 
-app.get("/api/program-fees", authenticate, allowRoles("admin"), asyncRoute(async (_req, res) => {
+app.get("/api/academic/options", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
+    const [departments, programs] = await Promise.all([
+        pool.query(`SELECT department_id AS id, department_code AS code, department_name AS name
+                    FROM department ORDER BY department_name`),
+        pool.query(`SELECT program_id AS id, department_id AS "departmentId",
+                           program_code AS code, program_name AS name
+                    FROM program ORDER BY program_name`)
+    ]);
+    return res.json({ departments: departments.rows, programs: programs.rows });
+}));
+
+app.get("/api/subjects", authenticate, allowRoles("cashier"), asyncRoute(async (req, res) => {
+    const programId = Number(req.query.programId);
+    const yearLevel = Number(req.query.yearLevel);
+    const semester = typeof req.query.semester === "string" ? req.query.semester : "";
+    if (!Number.isInteger(programId) || programId < 1 ||
+        !Number.isInteger(yearLevel) || yearLevel < 1 || yearLevel > 4 ||
+        !["1st Semester", "2nd Semester"].includes(semester)) {
+        return res.status(400).json({ error: "Select a program, year level, and semester." });
+    }
+    const result = await pool.query(
+        `SELECT subject_id AS id, subject_code AS code, subject_title AS title,
+                units
+         FROM subject
+         WHERE program_id = $1 AND year_level = $2 AND semester = $3
+         ORDER BY subject_title`,
+        [programId, yearLevel, semester]
+    );
+    return res.json({ subjects: result.rows });
+}));
+
+app.get("/api/program-fees", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
     const result = await pool.query(
         `SELECT fee.fee_id AS id, fee.academic_term_id AS "termId",
                 term.academic_year AS "academicYear", term.semester,
@@ -791,7 +852,7 @@ app.get("/api/program-fees", authenticate, allowRoles("admin"), asyncRoute(async
     return res.json({ fees: result.rows });
 }));
 
-app.post("/api/program-fees", authenticate, allowRoles("admin"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
+app.post("/api/program-fees", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const termId = Number(req.body?.termId);
     const courseProgram = typeof req.body?.courseProgram === "string"
         ? req.body.courseProgram.trim()
@@ -851,7 +912,7 @@ app.post("/api/program-fees", authenticate, allowRoles("admin"), requireJsonAndS
     }
 }));
 
-app.post("/api/assessments/generate", authenticate, allowRoles("admin"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
+app.post("/api/assessments/generate", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const termId = Number(req.body?.termId);
     if (!Number.isSafeInteger(termId) || termId < 1) {
         return res.status(400).json({ error: "Select a valid academic term." });
@@ -954,7 +1015,7 @@ app.get("/api/assessments/me", authenticate, allowRoles("student"), asyncRoute(a
     return res.json({ assessments: result.rows });
 }));
 
-app.get("/api/reports/transactions.csv", authenticate, allowRoles("admin"), asyncRoute(async (_req, res) => {
+app.get("/api/reports/transactions.csv", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
     const result = await pool.query(
         `SELECT purchase.purchase_ref, student.student_no, student.full_name,
                 student.course_program, purchase.purchase_status,
@@ -978,7 +1039,7 @@ app.get("/api/reports/transactions.csv", authenticate, allowRoles("admin"), asyn
     return res.send(rows.map((row) => row.map(csvCell).join(",")).join("\r\n"));
 }));
 
-app.get("/api/reports/assessments.csv", authenticate, allowRoles("admin"), asyncRoute(async (_req, res) => {
+app.get("/api/reports/assessments.csv", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
     const result = await pool.query(
         `SELECT student.student_no, student.full_name, student.course_program,
                 student.year_level, term.academic_year, term.semester,
@@ -1412,7 +1473,7 @@ app.post(
     // saves the files locally, stores their database metadata, and notifies admins.
     "/api/budget-requests",
     authenticate,
-    allowRoles("staff"),
+    allowRoles("cashier"),
     uploadDocuments,
     asyncRoute(async (req, res) => {
         const department = typeof req.body.department === "string"
@@ -1574,7 +1635,7 @@ app.get(
 app.patch(
     "/api/budget-requests/:requestId",
     authenticate,
-    allowRoles("admin"),
+    allowRoles("cashier"),
     asyncRoute(async (req, res) => {
         const status = req.body?.status;
         if (!["approved", "rejected"].includes(status)) {
@@ -1601,7 +1662,7 @@ app.patch(
 app.post(
     "/api/cash-advances",
     authenticate,
-    allowRoles("staff"),
+    allowRoles("cashier"),
     uploadDocuments,
     asyncRoute(async (req, res) => {
         const department = typeof req.body.department === "string"
@@ -1749,7 +1810,7 @@ app.get(
 app.patch(
     "/api/cash-advances/:advanceId",
     authenticate,
-    allowRoles("admin"),
+    allowRoles("cashier"),
     asyncRoute(async (req, res) => {
         if (!["pending", "verified", "discrepancy"].includes(req.body?.status)) {
             return res.status(400).json({
@@ -1814,7 +1875,7 @@ app.patch(
     })
 );
 
-app.get("/api/claims", authenticate, allowRoles("admin2"), asyncRoute(async (req, res) => {
+app.get("/api/claims", authenticate, allowRoles("asbao"), asyncRoute(async (req, res) => {
     const result = await pool.query(
         `SELECT line.purchase_item_id AS "itemId",
                 purchase.purchase_ref AS "transactionId",
@@ -1849,7 +1910,7 @@ app.get("/api/claims", authenticate, allowRoles("admin2"), asyncRoute(async (req
 app.patch(
     "/api/claims/:itemId",
     authenticate,
-    allowRoles("admin2"),
+    allowRoles("asbao"),
     asyncRoute(async (req, res) => {
         if (req.body?.status !== "Claimed") {
             return res.status(400).json({ error: "Only a claim confirmation is supported." });
@@ -1886,9 +1947,8 @@ app.use(asyncRoute(async (req, res, next) => {
 
     const protectedSections = [
         { prefix: "/student.html/", role: "student" },
-        { prefix: "/staff.html/", role: "staff" },
-        { prefix: "/admin.html/", role: "admin" },
-        { prefix: "/admin2.html/", role: "admin2" }
+        { prefix: "/admin.html/", role: "cashier" },
+        { prefix: "/admin2.html/", role: "asbao" }
     ];
     const section = protectedSections.find((candidate) =>
         req.path.startsWith(candidate.prefix)
@@ -1947,7 +2007,8 @@ async function initializeDatabase() {
             "migrations/002-migrate-transactions.sql",
             "migrations/003-add-xendit-invoice.sql",
             "migrations/004-remove-obsolete-payment-provider.sql",
-            "migrations/005-add-student-assessments.sql"
+            "migrations/005-add-student-assessments.sql",
+            "migrations/006-add-academic-structure.sql"
         ]) {
             await client.query(
                 await fs.readFile(path.join(__dirname, migration), "utf8")
@@ -1966,11 +2027,11 @@ async function initializeDatabase() {
         ["2024-1001-1", "student", "testpassword123", "Student One", "1"],
         ["2024-1002-1", "student", "testpassword123", "Student Two", "2"],
         ["2024-1003-1", "student", "testpassword123", "Student Three", "3"],
-        ["2024-2001-1", "staff", "testpassword123", "Staff One", null],
-        ["2024-2002-1", "staff", "testpassword123", "Staff Two", null],
-        ["2024-2003-1", "staff", "testpassword123", "Staff Three", null],
-        ["admin", "admin", process.env.NWSSU_ADMIN_PASSWORD],
-        ["admin2", "admin2", process.env.NWSSU_ADMIN2_PASSWORD]
+        ["2024-2001-1", "cashier", "testpassword123", "Cashier One", null],
+        ["2024-2002-1", "cashier", "testpassword123", "Cashier Two", null],
+        ["2024-2003-1", "cashier", "testpassword123", "Cashier Three", null],
+        ["cashier", "cashier", process.env.NWSSU_ADMIN_PASSWORD],
+        ["asbao", "asbao", process.env.NWSSU_ADMIN2_PASSWORD]
     ];
 
     for (const accountEntry of accounts) {
@@ -2031,15 +2092,15 @@ async function initializeDatabase() {
     }
 
     for (const [username, fullName] of [
-        ["2024-2001-1", "Staff One"],
-        ["2024-2002-1", "Staff Two"],
-        ["2024-2003-1", "Staff Three"]
+        ["2024-2001-1", "Cashier One"],
+        ["2024-2002-1", "Cashier Two"],
+        ["2024-2003-1", "Cashier Three"]
     ]) {
         await pool.query(
             `INSERT INTO administrator (user_id, full_name, position, employee_no)
              SELECT user_id, '${fullName}', 'Staff', '${username}'
              FROM user_account
-             WHERE username = '${username}' AND role = 'staff'
+             WHERE username = '${username}' AND role = 'cashier'
              ON CONFLICT (user_id) DO UPDATE
              SET full_name = EXCLUDED.full_name,
                  position = CASE WHEN administrator.position IS NULL OR administrator.position = '' THEN EXCLUDED.position ELSE administrator.position END,

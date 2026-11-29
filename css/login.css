@@ -170,6 +170,35 @@ body {
     box-shadow: 0 0 5px rgba(22, 128, 68, 0.25);
 }
 
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 42px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 24px;
+    height: 24px;
+    padding: 3px;
+    border: 0;
+    background: transparent;
+    color: #168044;
+    cursor: pointer;
+}
+
+.password-toggle svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
 /* SIGN IN BUTTON */
 .primary-button {
     width: 100%;

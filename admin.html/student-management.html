@@ -12,7 +12,7 @@
     <script src="../js/admin-tools.js" defer></script>
     <script src="../js/role-session.js" defer></script>
 </head>
-<body data-required-role="admin">
+<body data-required-role="cashier">
     <header class="tools-header">
         <a href="admin-homepage.html">NWSSU Admin</a>
         <nav>
@@ -40,19 +40,6 @@
         </section>
 
         <section class="tool-card">
-            <h2>Employee IDs</h2>
-            <p>Staff accounts that can use the listed employee ID to sign in.</p>
-            <label class="search-label" for="employeeSearch">Search employees</label>
-            <input id="employeeSearch" type="search" placeholder="Search name or employee ID">
-            <div class="table-wrap">
-                <table>
-                    <thead><tr><th>Account</th><th>Role</th><th>Employee ID</th><th>Password</th></tr></thead>
-                    <tbody id="employeeRows"></tbody>
-                </table>
-            </div>
-        </section>
-
-        <section class="tool-card">
             <h2>Academic Terms and Fees</h2>
             <form id="termForm" class="form-grid compact">
                 <label>Academic year
@@ -72,14 +59,28 @@
                 <label>Term
                     <select id="feeTerm" required></select>
                 </label>
-                <input id="feeProgram" maxlength="100" placeholder="Program / course name" required>
+                <label>Department
+                    <select id="feeDepartment" required>
+                        <option value="">Select department</option>
+                    </select>
+                </label>
+                <label>Program
+                    <select id="feeProgram" required>
+                        <option value="">Select program</option>
+                    </select>
+                </label>
                 <label>Year level
                     <select id="feeYear">
-                        <option value="">All year levels</option>
+                        <option value="">Select year level</option>
                         <option value="1">1st year</option><option value="2">2nd year</option>
                         <option value="3">3rd year</option><option value="4">4th year</option>
-                        <option value="5">5th year</option><option value="6">6th year</option>
-                        <option value="7">7th year</option><option value="8">8th year</option>
+                    </select>
+                </label>
+                <label>Semester
+                    <select id="feeSemester">
+                        <option value="">Select semester</option>
+                        <option value="1st Semester">1st Semester</option>
+                        <option value="2nd Semester">2nd Semester</option>
                     </select>
                 </label>
                 <label>Category
@@ -96,6 +97,12 @@
                 </label>
                 <button type="submit">Add fee</button>
             </form>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Subject Code</th><th>Subject Title</th><th>Units</th></tr></thead>
+                    <tbody id="subjectRows"></tbody>
+                </table>
+            </div>
             <div class="form-actions">
                 <button type="button" id="generateAssessments">Generate missing student assessments</button>
             </div>

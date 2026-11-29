@@ -16,12 +16,8 @@ document.addEventListener("DOMContentLoaded", async function() {
                 transaction.items.every(function(item) {
                     return item.claimStatus === "claimed";
                 });
-            const claimStatus = transaction.statusCode !== "paid"
-                ? transaction.status
-                : allClaimed ? "Claimed" : "Unclaimed";
-            const statusClass = transaction.statusCode === "paid" && allClaimed
-                ? "paid"
-                : "pending";
+            const claimStatus = allClaimed ? "Claimed" : "Unclaimed";
+            const paymentStatusClass = transaction.statusCode === "paid" ? "paid" : "pending";
             const date = document.createElement("td");
             date.textContent = new Date(transaction.date).toLocaleDateString();
             const id = document.createElement("td");
@@ -42,25 +38,30 @@ document.addEventListener("DOMContentLoaded", async function() {
             const amount = document.createElement("td");
             amount.className = "amount";
             amount.textContent = PaymentStore.formatPrice(transaction.total);
-            const status = document.createElement("td");
-            const badge = document.createElement("span");
-            badge.className = "status " + statusClass;
-            badge.textContent = claimStatus;
-            status.appendChild(badge);
+            const paymentStatus = document.createElement("td");
+            const paymentBadge = document.createElement("span");
+            paymentBadge.className = "status " + paymentStatusClass;
+            paymentBadge.textContent = transaction.status;
+            paymentStatus.appendChild(paymentBadge);
+            const claimStatusCell = document.createElement("td");
+            const claimBadge = document.createElement("span");
+            claimBadge.className = "status " + (claimStatus === "Claimed" ? "paid" : "pending");
+            claimBadge.textContent = claimStatus;
+            claimStatusCell.appendChild(claimBadge);
             const receiptCell = document.createElement("td");
             const receiptLink = document.createElement("a");
             receiptLink.href = "payment-receipt.html?transactionId=" +
                 encodeURIComponent(transaction.transactionId);
             receiptLink.textContent = "View";
             receiptCell.appendChild(receiptLink);
-            row.append(date, id, itemsCell, amount, status, receiptCell);
+            row.append(date, id, itemsCell, amount, paymentStatus, claimStatusCell, receiptCell);
             tableBody.appendChild(row);
         });
     } catch (error) {
         console.error("Could not load transaction history:", error);
         const row = document.createElement("tr");
         const cell = document.createElement("td");
-        cell.colSpan = 6;
+        cell.colSpan = 7;
         cell.textContent = "Unable to load transactions: " + error.message;
         row.appendChild(cell);
         tableBody.replaceChildren(row);

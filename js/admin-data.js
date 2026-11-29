@@ -216,7 +216,9 @@ async function loadNotifications() {
     const response = await Api.request("/api/notifications");
     const list = document.getElementById("notificationList");
     list.replaceChildren();
+    let unreadCount = 0;
     response.notifications.forEach(notification => {
+        if (!notification.readAt) unreadCount++;
         const card = document.createElement("button");
         card.type = "button";
         card.className = "notification-card" +
@@ -254,15 +256,28 @@ async function loadNotifications() {
 
     const noNotifications = document.getElementById("noNotifications");
     noNotifications.hidden = response.notifications.length !== 0;
+    const notificationBadge = document.getElementById("notificationBadge");
+    const sidebarBadge = document.getElementById("sidebarNotificationBadge");
+    [notificationBadge, sidebarBadge].forEach((badge) => {
+        if (!badge) return;
+        badge.textContent = unreadCount;
+        badge.hidden = unreadCount === 0;
+    });
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
     try {
-        await Promise.all([
-            loadBudgetRequests(),
-            loadCashAdvances(),
-            loadNotifications()
-        ]);
+        await loadNotifications();
+        const markAll = document.getElementById("markAllReadButton");
+        if (markAll) {
+            markAll.addEventListener("click", async () => {
+                await Api.request("/api/notifications/read-all", {
+                    method: "PATCH",
+                    body: {}
+                });
+                await loadNotifications();
+            });
+        }
     } catch (error) {
         console.error("Could not load administrator records:", error);
         window.alert("Unable to load administrator records: " + error.message);

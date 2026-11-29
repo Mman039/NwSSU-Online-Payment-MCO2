@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS user_account (
     username VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL
-        CHECK (role IN ('student', 'staff', 'admin', 'admin2')),
+        CHECK (role IN ('student', 'cashier', 'asbao')),
     account_status VARCHAR(20) NOT NULL DEFAULT 'active'
         CHECK (account_status IN ('active', 'inactive', 'locked')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

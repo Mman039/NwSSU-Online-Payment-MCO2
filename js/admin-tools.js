@@ -3,7 +3,6 @@
 document.addEventListener("DOMContentLoaded", function() {
     const message = document.getElementById("toolsMessage");
     const studentRows = document.getElementById("studentRows");
-    const employeeRows = document.getElementById("employeeRows");
     const feeRows = document.getElementById("feeRows");
     const feeTerm = document.getElementById("feeTerm");
     let studentSearchRequest = 0;
@@ -114,12 +113,77 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
+    async function loadAcademicOptions() {
+        const result = await Api.request("/api/academic/options");
+        const departmentSelect = document.getElementById("feeDepartment");
+        const programSelect = document.getElementById("feeProgram");
+        departmentSelect.replaceChildren();
+        const departmentPlaceholder = document.createElement("option");
+        departmentPlaceholder.value = "";
+        departmentPlaceholder.textContent = "Select department";
+        departmentSelect.append(departmentPlaceholder);
+        result.departments.forEach((department) => {
+            const option = document.createElement("option");
+            option.value = department.id;
+            option.textContent = `${department.code} - ${department.name}`;
+            departmentSelect.append(option);
+        });
+        departmentSelect.dataset.programs = JSON.stringify(result.programs);
+        departmentSelect.addEventListener("change", function() {
+            const programs = JSON.parse(departmentSelect.dataset.programs || "[]");
+            programSelect.replaceChildren();
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Select program";
+            programSelect.append(placeholder);
+            programs
+                .filter((program) => String(program.departmentId) === departmentSelect.value)
+                .forEach((program) => {
+                    const option = document.createElement("option");
+                    option.value = program.id;
+                    option.textContent = `${program.code} - ${program.name}`;
+                    programSelect.append(option);
+                });
+            loadSubjects();
+        });
+    }
+
+    async function loadSubjects() {
+        const programId = document.getElementById("feeProgram").value;
+        const yearLevel = document.getElementById("feeYear").value;
+        const semester = document.getElementById("feeSemester").value;
+        const rows = document.getElementById("subjectRows");
+        rows.replaceChildren();
+        if (!programId || !yearLevel || !semester) return;
+        try {
+            const result = await Api.request(
+                `/api/subjects?programId=${encodeURIComponent(programId)}&yearLevel=${encodeURIComponent(yearLevel)}&semester=${encodeURIComponent(semester)}`
+            );
+            if (!result.subjects.length) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.colSpan = 3;
+                cell.textContent = "No subjects found.";
+                row.append(cell);
+                rows.append(row);
+                return;
+            }
+            result.subjects.forEach((subject) => {
+                const row = document.createElement("tr");
+                row.append(makeCell(subject.code), makeCell(subject.title), makeCell(subject.units));
+                rows.append(row);
+            });
+        } catch (error) {
+            showMessage(error.message);
+        }
+    }
+
     document.getElementById("studentSearch").addEventListener("input", function() {
         loadStudents().catch((error) => showMessage(error.message));
     });
-    document.getElementById("employeeSearch").addEventListener("input", function() {
-        loadEmployees().catch((error) => showMessage(error.message));
-    });
+    document.getElementById("feeProgram").addEventListener("change", loadSubjects);
+    document.getElementById("feeYear").addEventListener("change", loadSubjects);
+    document.getElementById("feeSemester").addEventListener("change", loadSubjects);
 
     document.getElementById("termForm").addEventListener("submit", async function(event) {
         event.preventDefault();
@@ -142,12 +206,14 @@ document.addEventListener("DOMContentLoaded", function() {
         event.preventDefault();
         const amount = Number(document.getElementById("feeAmount").value);
         const amountCents = Math.round(amount * 100);
+        const programSelect = document.getElementById("feeProgram");
+        const courseProgram = programSelect.selectedOptions[0]?.textContent || "";
         try {
             await Api.request("/api/program-fees", {
                 method: "POST",
                 body: {
                     termId: Number(feeTerm.value),
-                    courseProgram: document.getElementById("feeProgram").value.trim(),
+                    courseProgram,
                     yearLevel: document.getElementById("feeYear").value,
                     category: document.getElementById("feeCategory").value,
                     description: document.getElementById("feeDescription").value.trim(),
@@ -179,6 +245,6 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 
-    Promise.all([loadStudents(), loadEmployees(), loadTermsAndFees()])
+    Promise.all([loadStudents(), loadTermsAndFees(), loadAcademicOptions()])
         .catch((error) => showMessage(error.message));
 });

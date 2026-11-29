@@ -12,6 +12,8 @@ document.addEventListener("DOMContentLoaded", async function() {
             address: student.address,
             contactNo: student.contactNo,
             courseProgram: student.courseProgram,
+            department: student.department,
+            programName: student.programName,
             yearLevel: student.yearLevel
                 ? `${student.yearLevel}${student.yearLevel === 1 ? "st" : student.yearLevel === 2 ? "nd" : student.yearLevel === 3 ? "rd" : "th"} Year`
                 : null
