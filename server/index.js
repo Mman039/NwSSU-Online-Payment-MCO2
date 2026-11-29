@@ -1750,15 +1750,26 @@ async function initializeDatabase() {
         client.release();
     }
 
+    await pool.query(
+        `UPDATE user_account
+         SET account_status = 'inactive'
+         WHERE role = 'student'
+           AND username = ANY($1::TEXT[])`,
+        [[
+            "2024-1001-1", "2024-1002-1", "2024-1003-1", "2024-1004-1",
+            "2024-1005-1", "2024-1006-1", "2024-1007-1", "2024-1008-1"
+        ]]
+    );
+
     const accounts = [
-        ["2024-1001-1", "student", "testpassword123", "Student One", "1"],
-        ["2024-1002-1", "student", "testpassword123", "Student Two", "2"],
-        ["2024-1003-1", "student", "testpassword123", "Student Three", "3"],
-        ["2024-1004-1", "student", "testpassword123", "Student Four", "4"],
-        ["2024-1005-1", "student", "testpassword123", "Student Five", "1"],
-        ["2024-1006-1", "student", "testpassword123", "Student Six", "2"],
-        ["2024-1007-1", "student", "testpassword123", "Student Seven", "3"],
-        ["2024-1008-1", "student", "testpassword123", "Student Eight", "4"],
+        ["2024-731-1", "student", "testpassword123", "Princess thalia Que", "1"],
+        ["2024-2370-1", "student", "testpassword123", "Emmanuel L. Casilao", "1"],
+        ["2024-477-1", "student", "testpassword123", "Francis Jay G. Garalza", "2"],
+        ["2024-534-1", "student", "testpassword123", "Randolf D. Baladjay", "2"],
+        ["2024-153-1", "student", "testpassword123", "April Fresyneth O. Peliño", "3"],
+        ["2024-2495-1", "student", "testpassword123", "Rina R. Relova", "3"],
+        ["2024-729-1", "student", "testpassword123", "Renz Clint Abia", "4"],
+        ["2024-493-1", "student", "testpassword123", "Kimberly Jhoe M. Volfango", "4"],
         ["2024-2001-1", "cashier", "testpassword123", "Cashier One", null],
         ["2024-2002-1", "cashier", "testpassword123", "Cashier Two", null],
         ["2024-2003-1", "cashier", "testpassword123", "Cashier Three", null],
@@ -1801,15 +1812,37 @@ async function initializeDatabase() {
     );
 
     for (const [username, fullName, courseProgram, yearLevel, contactNo, email, address] of [
-        ["2024-1001-1", "Student One", "BSCS", 1, "09171234001", "student.one@example.test", "100 University Avenue, Catbalogan City, Samar"],
-        ["2024-1002-1", "Student Two", "BSCS", 2, "09981234002", "student.two@example.test", "200 University Avenue, Catbalogan City, Samar"],
-        ["2024-1003-1", "Student Three", "BSCS", 3, "09191234003", "student.three@example.test", "300 University Avenue, Catbalogan City, Samar"],
-        ["2024-1004-1", "Student Four", "BSCS", 4, "09171234004", "student.four@example.test", "400 University Avenue, Catbalogan City, Samar"],
-        ["2024-1005-1", "Student Five", "BSCS", 1, "09171234005", "student.five@example.test", "500 University Avenue, Catbalogan City, Samar"],
-        ["2024-1006-1", "Student Six", "BSCS", 2, "09171234006", "student.six@example.test", "600 University Avenue, Catbalogan City, Samar"],
-        ["2024-1007-1", "Student Seven", "BSCS", 3, "09171234007", "student.seven@example.test", "700 University Avenue, Catbalogan City, Samar"],
-        ["2024-1008-1", "Student Eight", "BSCS", 4, "09171234008", "student.eight@example.test", "800 University Avenue, Catbalogan City, Samar"]
+        ["2024-731-1", "Princess thalia Que", "BSCS", 1, "09305914636", "qprincessthalia@gmail.com", "P-4 brgy. Capoocan Calbayog city"],
+        ["2024-2370-1", "Emmanuel L. Casilao", "BSCS", 1, "09766671845", "emman.casilao0399@gmail.com", "Purok 3 Brgy. Bagacay, Calbayog City, Samar"],
+        ["2024-477-1", "Francis Jay G. Garalza", "BSCS", 2, "09756327811", "francisjaygaralza9@gmail.com", "Purok 7, brgy, Hamorawon, Calbayog City, Samar"],
+        ["2024-534-1", "Randolf D. Baladjay", "BSCS", 2, "09530770497", "randolfbaladjay9@gmail.com", "Purok 2, brgy. Cogon, Calbayog City, Samar"],
+        ["2024-153-1", "April Fresyneth O. Peliño", "BSCS", 3, "09927339224", "aprilongcal12@gmail.com", "Purok 1, Brgy. Obrero, Calbayog City, Samar"],
+        ["2024-2495-1", "Rina R. Relova", "BSCS", 3, "09810986026", "relovarina@gmail.com", "Purok 7, Brgy. Mawacat, Calbayog"],
+        ["2024-729-1", "Renz Clint Abia", "BSCS", 4, "09682625649", "renzabia8@gmail.com", "Purok 6, Brgy. Sabang, Calbayog City, Samar"],
+        ["2024-493-1", "Kimberly Jhoe M. Volfango", "BSCS", 4, "09655883515", "kimberlyjhoevolfango@gmail.com", "Purok 1 Brgy Carayman, Calbayog City, Samar"]
     ]) {
+        await pool.query(
+            `WITH target_account AS (
+                 SELECT user_id
+                 FROM user_account
+                 WHERE username = $1 AND role = 'student'
+             ), target_student AS (
+                 SELECT student_id
+                 FROM student
+                 WHERE user_id = (SELECT user_id FROM target_account)
+             ), claimed_student AS (
+                 SELECT student_id
+                 FROM student
+                 WHERE LOWER(BTRIM(student_no)) = LOWER(BTRIM($1))
+                   AND user_id <> (SELECT user_id FROM target_account)
+             )
+             UPDATE student
+             SET user_id = (SELECT user_id FROM target_account)
+             WHERE student_id = (SELECT student_id FROM claimed_student)
+               AND NOT EXISTS (SELECT 1 FROM target_student)`,
+            [username]
+        );
+
         await pool.query(
             `INSERT INTO student
                 (user_id, student_no, full_name, course_program, year_level, contact_no, email, address,

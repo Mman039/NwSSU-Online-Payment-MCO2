@@ -18,6 +18,10 @@ document.addEventListener("DOMContentLoaded", async function() {
                 ? `${student.yearLevel}${student.yearLevel === 1 ? "st" : student.yearLevel === 2 ? "nd" : student.yearLevel === 3 ? "rd" : "th"} Year`
                 : null
         };
+        const welcomeName = document.getElementById("studentWelcomeName");
+        if (welcomeName && student.fullName) {
+            welcomeName.textContent = student.fullName;
+        }
         for (const [field, value] of Object.entries(fields)) {
             const element = document.querySelector(`[data-student-field="${field}"]`);
             if (element) element.textContent = value || "Not provided";
