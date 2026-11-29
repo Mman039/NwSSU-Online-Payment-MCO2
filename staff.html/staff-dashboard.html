@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Staff dashboard for viewing transactions and submitting budget or
+     cash-advance records, including supporting document uploads. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Dashboard - NWSSU</title>
+
+    <link rel="stylesheet" href="../css/staff-dashboard.css">
+    <link rel="stylesheet" href="../css/student-header.css">
+    <link rel="stylesheet" href="../css/theme.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="navbar">
+
+        <div class="brand">
+            <img src="../photos/nwssu-logo.png" alt="NWSSU Logo">
+            <span>NWSSU</span>
+        </div>
+
+        <nav>
+            <a href="staff-homepage.html">Home</a>
+            <a href="staff-dashboard.html" class="active">Dashboard</a>
+        </nav>
+
+    </header>
+
+    <!-- DASHBOARD HEADING -->
+    <section class="dashboard-heading">
+        <h2>Staff Dashboard</h2>
+        <p>Manage staff profile, view overall transactions, and verify student item claims.</p>
+    </section>
+
+    <!-- DASHBOARD LAYOUT -->
+    <main class="dashboard-container">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+
+            <button class="sidebar-link active" data-section="welcome">
+                Dashboard
+            </button>
+
+            <button class="sidebar-link" data-section="profile">
+                Staff Profile
+            </button>
+
+            <button class="sidebar-link" data-section="transactions">
+                All Transactions
+            </button>
+
+            <button class="sidebar-link" data-section="request">
+                Request
+            </button>
+
+            <button class="sidebar-link" data-section="cashAdvance">
+                Cash Advance Return
+            </button>
+
+        </aside>
+
+        <!-- LARGE CONTENT BOX -->
+        <section class="dashboard-content">
+
+            <!-- DEFAULT DASHBOARD CONTENT -->
+            <div class="content-section active" id="welcome">
+
+                <div class="welcome-section">
+                    <h2>Welcome, Maria Santos!</h2>
+                    <p>
+                        Manage your payment records, track transaction histories, 
+                        and process item collection statuses efficiently.
+                    </p>
+                </div>
+
+                <div class="dashboard-summary">
+
+                    <div class="summary-card">
+                        <h3>Staff Profile</h3>
+                        <p>View your employee details, assigned department, and role access.</p>
+                        <button class="view-button" data-section="profile">View Profile</button>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>All Transactions</h3>
+                        <p>Monitor student payment records, receipts, and claim updates.</p>
+                        <button class="view-button" data-section="transactions">View Transactions</button>
+                    </div>
+
+
+                </div>
+
+            </div>
+
+            <!-- STAFF PROFILE -->
+            <div class="content-section" id="profile">
+
+                <div class="content-title">
+                    <h2>Staff Information</h2>
+                    <p>Employee Details</p>
+                </div>
+
+                <div class="profile-details">
+
+                    <div class="detail-group">
+                        <label>Full Name:</label>
+                        <p>Maria Santos</p>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Employee ID:</label>
+                        <p>EMP-2023-0892</p>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Email Address:</label>
+                        <p>maria.santos@nwssu.edu.ph</p>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Contact Number:</label>
+                        <p>09171234567</p>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Department:</label>
+                        <p>Finance & Collection Office</p>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Role / Position:</label>
+                        <p>Administrative Assistant II</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ALL TRANSACTIONS -->
+            <div class="content-section" id="transactions">
+
+                <div class="transaction-header">
+
+                    <div class="content-title">
+                        <h2>Student Transactions</h2>
+                        <p>Overview of student payment records and item distribution.</p>
+                    </div>
+
+                    <div class="total-transactions">
+                        <label>Total Transactions</label>
+                        <p>3</p>
+                    </div>
+
+                </div>
+
+                <div class="transaction-list">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Transaction ID</th>
+                                <th>Purchased Items</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td>September 29, 2026</td>
+                                <td>2775280</td>
+                                <td>
+                                    <div class="item-list">
+                                        <span>Gym</span>
+                                    </div>
+                                </td>
+                                <td class="amount">₱40.00</td>
+                                <td><span class="status unclaimed">claimed</span></td>
+                                <td><a href="#">view receipt</a></td>
+                            </tr>
+
+                            <tr>
+                                <td>September 22, 2026</td>
+                                <td>2775275</td>
+                                <td>
+                                    <div class="item-list">
+                                        <span>Gate Pass</span>
+                                        <small>1 Item</small>
+                                    </div>
+                                </td>
+                                <td class="amount">₱75.00</td>
+                                <td><span class="status claimed">Claimed</span></td>
+                                <td><a href="#">View Receipt</a></td>
+                            </tr>
+
+                            <tr>
+                                <td>September 21, 2026</td>
+                                <td>2775270</td>
+                                <td>
+                                    <div class="item-list">
+                                        <span>Turn it in</span>
+                                        <small>1 Item</small>
+                                    </div>
+                                </td>
+                                <td class="amount">₱1000.00</td>
+                                <td><span class="status claimed">Claimed</span></td>
+                                <td><a href="#">View Receipt</a></td>
+                            </tr>
+
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <!-- BUDGET REQUEST -->
+            <div class="content-section" id="request">
+                <div class="content-title">
+                    <h2>Budget Request</h2>
+                    <p>Fill out the details below to request a budget from the administrator.</p>
+                </div>
+
+                <p class="request-message success" id="requestSuccess" role="status" hidden></p>
+
+                <div class="request-scroll">
+                    <form class="request-form" id="budgetForm" novalidate>
+                        <div class="request-grid">
+                            <div class="form-group">
+                                <label for="department">Department</label>
+                                <input type="text" id="department" value="Student Affairs" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="purpose">Purpose</label>
+                                <input type="text" id="purpose" value="Student Organization Activity" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="amount">Requested Amount (₱)</label>
+                                <input type="number" id="amount" value="25000.00"
+                                       min="1" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="dateNeeded">Needed Date</label>
+                                <input type="text" id="dateNeeded" value="November 20, 2026"
+                                       placeholder="e.g. November 20, 2026" autocomplete="off" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <div class="status-field">
+                                    <span class="status pending">Pending Review</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="documents">Supporting Documents</label>
+                                <input type="file" id="documents" multiple
+                                       accept=".pdf,.jpg,.jpeg,.png">
+                            </div>
+                        </div>
+
+                        <p class="request-message error" id="requestError" role="alert" hidden></p>
+                        <div class="request-actions">
+                            <button type="reset" class="clear-button">Clear Form</button>
+                            <button type="submit" class="view-button">Submit Request</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- CASH ADVANCE RETURN -->
+            <div class="content-section" id="cashAdvance">
+                <div class="content-title">
+                    <h2>Cash Advance Return</h2>
+                    <p>Submit liquidation totals and supporting receipts for administrator verification.</p>
+                </div>
+
+                <p class="request-message success" id="cashAdvanceSuccess" role="status" hidden></p>
+
+                <div class="request-scroll">
+                    <form class="request-form" id="cashAdvanceForm" novalidate>
+                        <div class="request-grid">
+                            <div class="form-group">
+                                <label for="cashDepartment">Department</label>
+                                <input type="text" id="cashDepartment" value="Student Affairs" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cashPurpose">Purpose</label>
+                                <input type="text" id="cashPurpose" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="originalAdvance">Original Advance (₱)</label>
+                                <input type="number" id="originalAdvance" min="0.01" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="totalExpenses">Total Expenses (₱)</label>
+                                <input type="number" id="totalExpenses" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cashReturned">Cash Returned (₱)</label>
+                                <input type="number" id="cashReturned" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cashDocuments">Supporting Receipts</label>
+                                <input type="file" id="cashDocuments" multiple
+                                       accept=".pdf,.jpg,.jpeg,.png">
+                            </div>
+                        </div>
+
+                        <p class="request-message error" id="cashAdvanceError" role="alert" hidden></p>
+                        <div class="request-actions">
+                            <button type="reset" class="clear-button">Clear Form</button>
+                            <button type="submit" class="view-button">Submit Return</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        © 2026 Northwest Samar State University | Online Payment System
+    </footer>
+
+    <script src="../js/api-client.js"></script>
+    <script src="../js/staff-dashboard.js"></script>
+    <script src="../js/transaction-data.js"></script>
+    <script src="../js/staff-session.js"></script>
+</body>
+</html>

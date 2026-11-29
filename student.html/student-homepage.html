@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<!-- Student landing page with navigation to the dashboard, catalog, and
+     payment services. A session check protects this page. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Homepage - NWSSU Online Payment System</title>
+
+    <link rel="stylesheet" href="../css/student-homepage.css">
+    <link rel="stylesheet" href="../css/student-header.css">
+    <link rel="stylesheet" href="../css/theme.css">
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <header class="navbar">
+
+        <div class="brand">
+            <img src="../photos/nwssu-logo.png" alt="NWSSU Logo">
+            <span>NWSSU</span>
+        </div>
+
+        <nav>
+            <a href="student-homepage.html" class="active">Home</a>
+            <a href="student-dashboard.html">Dashboard</a>
+        </nav>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <section class="welcome-section">
+
+            <h1>Welcome to NWSSU!</h1>
+
+            <p>
+                Your online payment portal.
+                Manage your payments conveniently and easily.
+            </p>
+
+        </section>
+
+        <section class="choice-section">
+
+            <h2>What would you like to do?</h2>
+
+            <p>Select an option below to get started.</p>
+
+            <div class="choice-container">
+
+                <!-- DASHBOARD CARD -->
+                <div class="choice-card">
+
+                    <h3>Student Dashboard</h3>
+
+                    <p>
+                        View your account information and
+                        manage your student activities.
+                    </p>
+
+                    <a href="student-dashboard.html" class="choice-button dashboard-button">
+                        Go to Dashboard
+                    </a>
+
+                </div>
+
+                <!-- PAYMENT CATALOG CARD -->
+                <div class="choice-card">
+
+                    <h3>Auxiliary Services</h3>
+
+                    <p>
+                        Browse available payment options
+                        and view the items you need to pay.
+                    </p>
+
+                    <a href="payment-catalog.html" class="choice-button catalog-button">
+                        Browse Catalog
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 Northwest Samar State University | Online Payment System</p>
+    </footer>
+
+    <script src="../js/api-client.js"></script>
+    <script src="../js/student-session.js"></script>
+
+</body>
+</html>

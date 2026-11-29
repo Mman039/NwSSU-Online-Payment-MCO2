@@ -1,0 +1,432 @@
+/* Styles the public welcome page and its login/dashboard entry points.
+   The background image and responsive rules are part of this page's layout. */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background-color: #f5f7fa;
+    color: #1d3557;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+/* NAVIGATION BAR */
+.navbar {
+    height: 75px;
+    flex: 0 0 75px;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 2px 2%;
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #168044;
+}
+
+.brand img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.navbar nav a {
+    color: #168044;
+    text-decoration: none;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.navbar nav a:hover {
+    color: #cc891f;
+}
+
+.navbar nav a.active {
+    padding-bottom: 6px;
+    border-bottom: 3px solid #E6A12E;
+}
+
+button {
+    display: inline-block;
+    padding: 10px 32px;
+    background-color: #168044;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+    background-color: #116b38;
+    box-shadow: 0 3px 8px rgba(22, 128, 68, 0.25);
+}
+
+
+#homePage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#homePage[hidden],
+
+#dashboardPage[hidden] {
+    display: none !important;
+}
+
+
+.hero {
+    position: relative;
+    flex: 0 0 34%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    padding: 10px 5% 40px;
+    color: white;
+    overflow: hidden;
+    border-radius: 0;
+    background:
+        linear-gradient(
+            90deg,
+        rgba(20, 105, 55, 0.97) 5%,
+        rgba(190, 155, 35, 0.92) 30%,
+        rgba(235, 145, 45, 0.75) 55%,
+        rgba(245, 175, 65, 0) 75%
+        ),
+        url("../photos/background.png") right center / cover no-repeat;
+}
+
+/* Bottom edge: flat at the sides, curving up only in the center */
+.hero::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 58px;   /* height of the center curve */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 64' preserveAspectRatio='none'%3E%3Cpath fill='%23f5f7fa' d='M0,64 V50 H150 C300,50 330,0 500,0 C670,0 700,50 850,50 H1000 V64 Z'/%3E%3C/svg%3E")
+        center bottom / 100% 100% no-repeat;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 750px;
+}
+
+.hero-content h1 {
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+.hero-content h2 {
+    font-size: 20px;
+    font-weight: normal;
+    margin-bottom: 10px;
+}
+
+.hero-content p {
+    font-size: 14px;
+    line-height: 1;
+}
+
+.hero-content .tagline {
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+
+/* WELCOME SECTION */
+.welcome-section {
+    flex: 0 0 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 8px 8px;
+    text-align: center;
+}
+
+.welcome-section img {
+    position: relative;
+    z-index: 2;
+    width: 70px;
+    height: 70px;
+    margin-top: -44px;  
+    margin-bottom: 8px;
+    padding: 4px;
+    object-fit: contain;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.welcome-section h2 {
+    color: #168044;
+    font-size: 21px;
+    margin-bottom: 6px;
+    letter-spacing: 0;
+}
+
+.welcome-section p {
+    margin-bottom: 14px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* BUTTONS */
+.primary-button {
+    border: none;
+    border-radius: 6px;
+    padding: 10px 32px;
+    background-color: #168044;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.primary-button:hover {
+    background-color: #116b38;
+}
+
+/* INFORMATION SECTION */
+.information-section {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 7% 18px;
+}
+
+.information-box {
+    height: auto;
+    padding: 22px;
+    overflow: hidden;
+    background-color: white;
+    border: 1px solid #d5e0eb;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.information-box h2 {
+    color: #168044;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.information-box p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* DASHBOARD */
+#dashboardPage {
+    flex: 1;
+    min-height: 0;
+    padding: 35px 7%;
+}
+
+.dashboard-container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.dashboard-header h1 {
+    margin-bottom: 7px;
+    font-size: 28px;
+}
+
+.dashboard-header p,
+.dashboard-content > p,
+.dashboard-card p {
+    color: #64748b;
+}
+
+.logout-button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    background-color: #c0392b;
+    color: white;
+    cursor: pointer;
+}
+
+.dashboard-content h2 {
+    margin-bottom: 8px;
+}
+
+.dashboard-content > p {
+    margin-bottom: 20px;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.dashboard-card {
+    padding: 25px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+}
+
+.dashboard-card h3 {
+    margin-bottom: 10px;
+}
+
+.dashboard-card p {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+
+    width: 100%;
+    height: clamp(45px, 7.2vh, 62px);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(
+        90deg,
+        #168044 0%,
+        #168044 50%,
+        #E6A12E 100%
+    );
+
+    color: white;
+    padding: 10px 15px;
+
+    font-size: clamp(10px, 1.4vw, 14px);
+    text-align: center;
+
+    z-index: 999;
+}
+
+/* MOBILE SCREEN */
+@media (max-width: 600px) {
+    .navbar {
+        height: 65px;
+        flex-basis: 65px;
+        padding: 0 5%;
+        gap: 20px;
+    }
+
+    .brand {
+        gap: 8px;
+        font-size: 19px;
+    }
+
+    .brand img {
+        width: 38px;
+        height: 38px;
+    }
+
+    .navbar nav a {
+        font-size: 16px;
+    }
+
+    .nav-login {
+        font-size: 14px;
+    }
+
+    .hero {
+        flex-basis: 34%;
+        padding: 12px 6% 40px;
+        background-position: 70% center;
+    }
+
+    .hero-content h1 {
+        font-size: 23px;
+    }
+
+    .hero-content h2 {
+        font-size: 19px;
+    }
+
+    .hero-content p {
+        font-size: 12px;
+    }
+
+    .welcome-section img {
+        width: 56px;
+        height: 56px;
+        margin-top: -32px;
+    }
+
+    .welcome-section h2 {
+        font-size: 18px;
+        margin-bottom: 6px;
+    }
+
+    .welcome-section p {
+        margin-bottom: 10px;
+        font-size: 11px;
+    }
+
+    .primary-button {
+        padding: 9px 25px;
+        font-size: 13px;
+    }
+
+    .information-section {
+        padding: 8px 5% 12px;
+    }
+
+    .information-box {
+        padding: 15px;
+    }
+
+    .information-box h2 {
+        font-size: 16px;
+    }
+
+    .information-box p {
+        font-size: 12px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header h1 {
+        font-size: 22px;
+    }
+}

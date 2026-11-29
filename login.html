@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Sign-in page for student, staff, and administrator accounts. The login
+     script sends credentials to the server and handles the response. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Log in - NWSSU Online Payment System</title>
+
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/theme.css">
+</head>
+
+<body>
+
+    <!-- Background Overlay -->
+    <div class="background-overlay"></div>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+
+        <div class="brand">
+            <img src="photos/nwssu-logo.png" alt="NWSSU Logo">
+            <span>NWSSU</span>
+        </div>
+
+    </header>
+
+    <!-- Login Page -->
+    <main id="loginPage">
+
+        <div class="login-card">
+
+            <h1>Welcome!</h1>
+            <p>Sign in to your account</p>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+
+                <label for="username">Student ID or employee ID</label>
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Enter your student or employee ID"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <button type="submit" class="primary-button">
+                    Sign in
+                </button>
+
+                <!-- Login Error Message -->
+                <p id="loginMessage" class="message"></p>
+
+            </form>
+
+            <!-- Reminder -->
+            <p class="demo-note">
+                <b>Reminder:</b> Only the authorized person can access this website.
+            </p>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 Northwest Samar State University | Online Payment System</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/api-client.js"></script>
+    <script src="js/login.js"></script>
+
+</body>
+</html>

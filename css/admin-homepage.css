@@ -1,0 +1,771 @@
+
+/* Styles the main administrator workspace. These rules cover navigation,
+   summary panels, transaction lists, notifications, and responsive layouts. */
+:root {
+    --navy: #163D70;
+    --green: #168044;
+    --gold: #E6A12E;
+    --background: #F5F7FA;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: Arial, sans-serif;
+    background-color: var(--background);
+    color: #333;
+}
+
+/* HEADER */
+.navbar {
+    width: 100%;
+    height: 75px;
+    padding: 8px 3%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: white;
+    border-bottom: 1px solid #ddd;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+}
+
+.brand h2 {
+    color: var(--navy);
+    font-size: 28px;
+}
+
+.navbar nav {
+    display: flex;
+    align-items: center;
+    margin-left: 25px;
+}
+
+.navbar nav a {
+    text-decoration: none;
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: bold;
+    padding: 8px 5px;
+}
+
+.navbar nav a.active {
+    border-bottom: 3px solid var(--gold);
+}
+
+/* HEADER ACTIONS */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* NOTIFICATION BELL */
+.notification-button {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    background-color: white;
+    color: var(--navy);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.notification-button:hover {
+    background-color: #F1F4F8;
+    border-color: var(--green);
+}
+
+.bell-icon {
+    width: 21px;
+    height: 21px;
+}
+
+/* Hide notification number badges */
+.notification-badge,
+.sidebar-badge {
+    display: none !important;
+}
+
+/* LOG OUT BUTTON */
+.logout-button {
+    padding: 9px 17px;
+    background-color: var(--navy);
+    color: white;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.logout-button:hover {
+    background-color: var(--green);
+}
+
+/* MAIN CONTAINER */
+.admin-container {
+    width: 92%;
+    max-width: 1200px;
+    flex: 1;
+    min-height: 0;
+    margin: 12px auto;
+    display: flex;
+    gap: 15px;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 210px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 15px 10px;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.sidebar h3 {
+    color: var(--navy);
+    font-size: 15px;
+    padding: 10px;
+    margin-bottom: 8px;
+}
+
+.sidebar-link {
+    width: 100%;
+    padding: 11px 10px;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    background-color: transparent;
+    border: none;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: 0.2s;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background-color: #F1F4F8;
+    color: var(--green);
+}
+
+/* MAIN CONTENT */
+.admin-content {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+/* CONTENT SWITCHING */
+.content-section {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.content-section.active {
+    display: block;
+}
+
+/* WELCOME SECTION */
+.welcome-section {
+    padding-bottom: 13px;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 15px;
+}
+
+.welcome-section h2 {
+    color: var(--navy);
+    font-size: 20px;
+    margin-bottom: 6px;
+}
+
+.welcome-section p {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* SUMMARY CARDS */
+.summary-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.summary-card {
+    padding: 15px;
+    background-color: #F8F9FB;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.summary-card p {
+    color: #555;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.summary-card h3 {
+    color: var(--navy);
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.summary-card small {
+    color: #777;
+    font-size: 10px;
+}
+
+/* SECTION TITLE */
+.section-title {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+}
+
+.section-title h2 {
+    color: var(--navy);
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.section-title p {
+    color: #777;
+    font-size: 11px;
+}
+
+/* RECORD AND NOTIFICATION SECTIONS */
+#transactions.content-section.active,
+#cashAdvanceReturn.content-section.active,
+#budgetRequests.content-section.active,
+#notifications.content-section.active {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* SEARCH AND FILTER */
+.transaction-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-shrink: 0;
+}
+
+.transaction-controls input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    outline: none;
+    font-size: 12px;
+}
+
+.transaction-controls select {
+    width: 155px;
+    padding: 9px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: white;
+    color: #555;
+    font-size: 12px;
+}
+
+.transaction-controls input:focus,
+.transaction-controls select:focus {
+    border-color: var(--navy);
+}
+
+/* SCROLLABLE TABLE */
+.section-scroll {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    text-align: left;
+}
+
+thead {
+    background-color: #F1F4F8;
+    color: var(--navy);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+th,
+td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #ddd;
+    vertical-align: middle;
+}
+
+th {
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+td {
+    color: #555;
+}
+
+tbody tr:hover {
+    background-color: #F8F9FB;
+}
+
+/* STATUS */
+.status {
+    display: inline-block;
+    padding: 4px 7px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status.claimed,
+.status.verified {
+    background-color: #E5F4E9;
+    color: var(--green);
+}
+
+.status.pending {
+    background-color: #FFF3DC;
+    color: #B7791F;
+}
+
+.status.discrepancy {
+    background-color: #FCE8E6;
+    color: #C5221F;
+}
+
+/* TABLE LINKS */
+td a {
+    color: var(--navy);
+    text-decoration: none;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+td a:hover {
+    color: var(--green);
+    text-decoration: underline;
+}
+
+/* NO RECORDS MESSAGE */
+.no-transactions {
+    padding: 20px;
+    text-align: center;
+    color: #777;
+    font-size: 12px;
+}
+
+/* NOTIFICATION CENTER */
+.notification-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.mark-read-button {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: white;
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.mark-read-button:hover {
+    background-color: #F1F4F8;
+    border-color: var(--green);
+    color: var(--green);
+}
+
+/* NOTIFICATION FILTERS */
+.notification-filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+}
+
+.notification-filter {
+    padding: 7px 16px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    background-color: white;
+    color: #555;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.notification-filter:hover,
+.notification-filter.active {
+    background-color: var(--navy);
+    border-color: var(--navy);
+    color: white;
+}
+
+/* NOTIFICATION LIST */
+.notification-page-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    border-top: 1px solid #eee;
+}
+
+.notification-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 16px 12px;
+    border: none;
+    border-bottom: 1px solid #e5e5e5;
+    background-color: white;
+    text-align: left;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: background-color 0.2s;
+}
+
+.notification-card:hover {
+    background-color: #F8F9FB;
+}
+
+.notification-card.unread {
+    background-color: #F5F8FC;
+}
+
+.notification-card.unread:hover {
+    background-color: #EDF3F9;
+}
+
+/* NOTIFICATION SYMBOL */
+.notification-symbol {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background-color: #F1F4F8;
+    color: var(--navy);
+}
+
+.notification-symbol svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* NOTIFICATION DETAILS */
+.notification-details {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.notification-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.new-label {
+    padding: 3px 7px;
+    border-radius: 10px;
+    background-color: #E5F4E9;
+    color: var(--green);
+    font-size: 9px;
+}
+
+.notification-message {
+    color: #555;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.notification-time {
+    color: #888;
+    font-size: 10px;
+}
+
+.notification-arrow {
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* FOOTER */
+footer {
+    width: 100%;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(
+        90deg,
+        #168044 0%,
+        #168044 50%,
+        #E6A12E 100%
+    );
+    color: white;
+    font-size: 11px;
+    padding: 8px;
+    text-align: center;
+}
+
+/* RESPONSIVE */
+@media (max-width: 800px) {
+    .admin-container {
+        width: 95%;
+        gap: 10px;
+    }
+
+    .sidebar {
+        width: 175px;
+    }
+
+    .brand img {
+        width: 45px;
+        height: 45px;
+    }
+
+    .brand h2 {
+        font-size: 23px;
+    }
+
+    .admin-content {
+        padding: 12px;
+    }
+
+    table {
+        min-width: 600px;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+    .navbar {
+        height: 60px;
+        padding: 6px 4%;
+    }
+
+    .brand {
+        gap: 7px;
+    }
+
+    .brand img {
+        width: 36px;
+        height: 36px;
+    }
+
+    .brand h2 {
+        font-size: 19px;
+    }
+
+    .navbar nav {
+        margin-left: 12px;
+    }
+
+    .navbar nav a {
+        font-size: 12px;
+    }
+
+    .header-actions {
+        gap: 8px;
+    }
+
+    .notification-button {
+        width: 34px;
+        height: 34px;
+    }
+
+    .bell-icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .logout-button {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+
+    .admin-container {
+        width: 95%;
+        gap: 7px;
+    }
+
+    .sidebar {
+        width: 120px;
+        padding: 8px 5px;
+    }
+
+    .sidebar h3 {
+        font-size: 11px;
+        padding: 7px;
+    }
+
+    .sidebar-link {
+        padding: 9px 6px;
+        font-size: 9px;
+    }
+
+    .admin-content {
+        padding: 9px;
+    }
+
+    .welcome-section h2 {
+        font-size: 15px;
+    }
+
+    .welcome-section p {
+        font-size: 10px;
+    }
+
+    .summary-container {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .summary-card {
+        padding: 9px;
+    }
+
+    .summary-card p {
+        font-size: 10px;
+    }
+
+    .summary-card h3 {
+        font-size: 19px;
+    }
+
+    .section-title h2 {
+        font-size: 14px;
+    }
+
+    .section-title p {
+        font-size: 10px;
+    }
+
+    .transaction-controls {
+        flex-direction: column;
+    }
+
+    .transaction-controls input,
+    .transaction-controls select {
+        width: 100%;
+        font-size: 11px;
+    }
+
+    .notification-title {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .mark-read-button {
+        align-self: flex-start;
+    }
+
+    .notification-card {
+        gap: 8px;
+        padding: 12px 7px;
+    }
+
+    .notification-symbol {
+        width: 32px;
+        height: 32px;
+    }
+
+    .notification-symbol svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .notification-heading {
+        font-size: 10px;
+    }
+
+    .notification-message {
+        font-size: 9px;
+    }
+
+    .notification-time {
+        font-size: 9px;
+    }
+
+    .notification-arrow {
+        font-size: 9px;
+    }
+
+    footer {
+        height: 32px;
+        font-size: 9px;
+    }
+}

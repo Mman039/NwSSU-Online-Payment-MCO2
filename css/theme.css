@@ -1,0 +1,199 @@
+/* =========================================================
+   NWSSU SHARED THEME
+   Loaded LAST on every page so buttons, hover effects and
+   fonts look the same everywhere. Change a colour here and
+   it changes across the whole system.
+   ========================================================= */
+
+:root {
+    --green: #168044;
+    --green-dark: #116b38;
+    --gold: #E6A12E;
+    --gold-dark: #cc891f;
+    --navy: #1d3557;              /* body / heading text */
+    --header-text: var(--green);
+    --header-accent: var(--gold);
+    --radius: 6px;
+}
+
+/* FONT */
+html, body,
+button, input, select, textarea {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ---------- NAVIGATION ---------- */
+.navbar .brand,
+.navbar .brand span {
+    color: var(--green);
+}
+
+.navbar nav a {
+    color: var(--green);
+    font-weight: bold;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.navbar nav a:hover {
+    color: var(--gold-dark);
+}
+
+.navbar nav a.active,
+.navbar nav a:hover {
+    border-bottom-color: var(--gold);
+}
+
+/* ---------- PRIMARY BUTTONS (solid green) ---------- */
+.primary-button,
+.pay-button,
+.buy-button,
+.download-button,
+.payment-button,
+.confirm-button,
+.claim-button,
+.view-button,
+.quantity-button,
+.dashboard-button {
+    background-color: var(--green);
+    border-color: var(--green);
+    color: white;
+    border-radius: var(--radius);
+    font-weight: bold;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.primary-button:hover,
+.pay-button:hover,
+.buy-button:hover:not(:disabled),
+.download-button:hover,
+.payment-button:not(.disabled):hover,
+.confirm-button:hover,
+.claim-button:hover,
+.view-button:hover,
+.quantity-button:hover,
+.dashboard-button:hover {
+    background-color: var(--green-dark);
+    border-color: var(--green-dark);
+    color: white;
+    box-shadow: 0 3px 8px rgba(22, 128, 68, 0.25);
+}
+
+/* ---------- GOLD BUTTON ---------- */
+.catalog-button {
+    background-color: var(--gold);
+    color: white;
+    border-radius: var(--radius);
+    font-weight: bold;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.catalog-button:hover {
+    background-color: var(--gold-dark);
+    box-shadow: 0 3px 8px rgba(230, 161, 46, 0.35);
+}
+
+.choice-button {
+    border-radius: var(--radius);
+    font-weight: bold;
+}
+
+/* ---------- SECONDARY BUTTONS (white, green outline) ---------- */
+.back-button,
+.clear-button,
+.logout-button,
+.mark-read-button {
+    background-color: white;
+    color: var(--green);
+    border: 1px solid var(--green);
+    border-radius: var(--radius);
+    font-weight: bold;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.back-button:hover,
+.clear-button:hover,
+.logout-button:hover,
+.mark-read-button:hover {
+    background-color: var(--green);
+    color: white;
+    border-color: var(--green);
+}
+
+.cancel-button {
+    border-radius: var(--radius);
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.cancel-button:hover {
+    background-color: #d9dfe6;
+}
+
+/* ---------- SMALL ICON / FILTER BUTTONS ---------- */
+.add-button {
+    border-radius: var(--radius);
+    transition: background-color 0.2s;
+}
+
+.add-button:hover { background-color: var(--green-dark); }
+.add-button:active { background-color: var(--green); }
+
+.category-button,
+.notification-filter {
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.notification-filter:hover,
+.notification-filter.active {
+    background-color: var(--green);
+    border-color: var(--green);
+    color: white;
+}
+
+.category-button:hover {
+    background-color: #e5f4e9;
+    color: var(--green);
+}
+
+/* ---------- SIDEBAR LINKS ---------- */
+.sidebar-link {
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background-color: #e5f4e9;
+    color: var(--green);
+}
+
+/* ---------- TABLE LINKS ---------- */
+td a {
+    color: var(--green);
+    font-weight: bold;
+}
+
+td a:hover {
+    color: var(--gold-dark);
+    text-decoration: underline;
+}
+
+tbody tr {
+    transition: background-color 0.2s;
+}
+
+/* ---------- INPUTS ---------- */
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(22, 128, 68, 0.15);
+}
+
+/* ---------- DISABLED STATES ---------- */
+button:disabled,
+.payment-button.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}

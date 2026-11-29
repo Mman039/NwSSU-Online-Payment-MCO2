@@ -1,0 +1,587 @@
+//:D
+<!DOCTYPE html>
+<html lang="en">
+<!-- Main administrator workspace for transactions, notifications, budget
+     requests, and cash advances. Scripts load the related data from the API. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - NWSSU</title>
+
+    <link rel="stylesheet" href="../css/admin-homepage.css">
+    <link rel="stylesheet" href="../css/theme.css">
+    <script src="../js/api-client.js" defer></script>
+    <script src="../js/admin-homepage.js" defer></script>
+    <script src="../js/transaction-data.js" defer></script>
+    <script src="../js/admin-data.js" defer></script>
+    <script src="../js/role-session.js" defer></script>
+</head>
+
+<body data-required-role="admin">
+
+    <!-- HEADER -->
+    <header class="navbar">
+
+        <div class="brand">
+            <img src="../photos/nwssu-logo.png" alt="NWSSU Logo">
+            <h2>NWSSU</h2>
+
+            <nav>
+                <a href="admin-homepage.html" class="active">Home</a>
+            </nav>
+        </div>
+
+        <div class="header-actions">
+
+            <!-- NOTIFICATION BUTTON -->
+            <button
+                type="button"
+                class="notification-button"
+                id="notificationButton"
+                aria-label="Open notifications"
+                title="Notifications"
+            >
+                <svg
+                    class="bell-icon"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                    <path d="M10 21h4"/>
+                </svg>
+
+                <span class="notification-badge" id="notificationBadge">2</span>
+            </button>
+
+            <a href="../login.html" class="logout-button">Log out</a>
+
+        </div>
+
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="admin-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <h3>Admin Dashboard</h3>
+
+            <button class="sidebar-link active" data-section="dashboard">
+                Dashboard
+            </button>
+
+            <button class="sidebar-link" data-section="notifications">
+                Notification Center
+                <span class="sidebar-badge" id="sidebarNotificationBadge">2</span>
+            </button>
+
+            <button class="sidebar-link" data-section="transactions">
+                Transaction Record
+            </button>
+
+            <a class="sidebar-link" href="student-management.html" style="text-decoration: none">
+                Student Profiles and Fees
+            </a>
+
+            <button class="sidebar-link" data-section="cashAdvanceReturn">
+                Cash Advance Return Record
+            </button>
+
+            <button class="sidebar-link" data-section="budgetRequests">
+                Budget Request Records
+            </button>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <section class="admin-content">
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="content-section active">
+
+                <div class="welcome-section">
+                    <h2>Welcome, Administrator!</h2>
+                    <p>Manage student accounts, monitor payment transactions, and oversee the NWSSU Online Payment System.</p>
+                </div>
+
+                <div class="summary-container">
+
+                    <div class="summary-card">
+                        <p>Students Paid Online</p>
+                        <h3 data-metric="student-count">4</h3>
+                        <small>Total students who made online payments</small>
+                    </div>
+
+                    <div class="summary-card">
+                        <p>Transaction Records</p>
+                        <h3 data-metric="transaction-count">4</h3>
+                        <small>Total recorded payment transactions</small>
+                    </div>
+
+                    <div class="summary-card">
+                        <p>Receipts Generated</p>
+                        <h3 data-metric="receipt-count">4</h3>
+                        <small>Total payment receipts issued</small>
+                    </div>
+
+                    <div class="summary-card">
+                        <p>Cash Advance Returns</p>
+                        <h3>4</h3>
+                        <small>Total cash advance liquidation records</small>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- NOTIFICATION CENTER -->
+            <section id="notifications" class="content-section">
+
+                <div class="section-title notification-title">
+
+                    <div>
+                        <h2>Notification Center</h2>
+                        <p>View incoming cash advance returns and budget requests.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="mark-read-button"
+                        id="markAllReadButton"
+                    >
+                        Mark all as read
+                    </button>
+
+                </div>
+
+                <!-- NOTIFICATION FILTERS -->
+                <div class="notification-filters">
+
+                    <button class="notification-filter active" data-filter="all">
+                        All
+                    </button>
+
+                    <button class="notification-filter" data-filter="unread">
+                        Unread
+                    </button>
+
+                </div>
+
+                <!-- NOTIFICATION LIST -->
+                <div class="notification-page-list" id="notificationList">
+
+                    <!-- CASH ADVANCE RETURN NOTIFICATION -->
+                    <button
+                        type="button"
+                        class="notification-card unread"
+                        data-notification="cashAdvance"
+                    >
+
+                        <span class="notification-symbol">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16v16H4z"/>
+                                <path d="M8 9h8M8 13h5"/>
+                                <path d="m14 17 2 2 4-4"/>
+                            </svg>
+                        </span>
+
+                        <span class="notification-details">
+
+                            <span class="notification-heading">
+                                New Cash Advance Return
+                                <span class="new-label">New</span>
+                            </span>
+
+                            <span class="notification-message">
+                                Maria Garcia submitted a cash advance return for verification.
+                            </span>
+
+                            <span class="notification-time">
+                                November 8, 2026 · Today
+                            </span>
+
+                        </span>
+
+                        <span class="notification-arrow">View</span>
+
+                    </button>
+
+                    <!-- BUDGET REQUEST NOTIFICATION -->
+                    <button
+                        type="button"
+                        class="notification-card unread"
+                        data-notification="budgetRequests"
+                    >
+
+                        <span class="notification-symbol">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                                <path d="M8 9h8"/>
+                                <path d="M8 13h4"/>
+                                <path d="M16 13v5"/>
+                                <path d="M13.5 15.5h5"/>
+                            </svg>
+                        </span>
+
+                        <span class="notification-details">
+
+                            <span class="notification-heading">
+                                New Budget Request
+                                <span class="new-label">New</span>
+                            </span>
+
+                            <span class="notification-message">
+                                Maria Garcia from Student Affairs submitted a budget request of ₱25,000 for a Student Organization Activity.
+                            </span>
+
+                            <span class="notification-time">
+                                November 8, 2026 · Today
+                            </span>
+
+                        </span>
+
+                        <span class="notification-arrow">View</span>
+
+                    </button>
+
+                    
+
+                </div>
+
+                <p id="noNotifications" class="no-transactions" hidden>
+                    No notifications to display.
+                </p>
+
+            </section>
+
+            <!-- TRANSACTION RECORDS -->
+            <section id="transactions" class="content-section">
+
+                <div class="section-title">
+                    <h2>Transaction Records</h2>
+                    <p>View student payments and their claiming status.</p>
+                </div>
+
+                <div class="transaction-controls">
+
+                    <input
+                        type="text"
+                        id="transactionSearch"
+                        placeholder="Search student name, ID, program, or OR number..."
+                    >
+
+                    <select id="statusFilter">
+                        <option value="all">All Claiming Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="claimed">Claimed</option>
+                        <option value="not-required">Not required</option>
+                    </select>
+
+                </div>
+
+                <div class="section-scroll">
+
+                    <table id="transactionTable">
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>OR Number</th>
+                                <th>Student Name</th>
+                                <th>Student Number</th>
+                                <th>Program</th>
+                                <th>Purchased Items</th>
+                                <th>Total Amount</th>
+                                <th>Claiming Status</th>
+                                <th>Receipt</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr data-status="pending">
+                                <td>November 5, 2026</td>
+                                <td>2775280</td>
+                                <td>Jeolee Ong</td>
+                                <td>2024-234-1</td>
+                                <td>COR, Student ID Lace</td>
+                                <td>₱540.00</td>
+                                <td><span class="status pending">Pending</span></td>
+                                <td><a href="#">View Receipt</a></td>
+                            </tr>
+
+                            <tr data-status="claimed">
+                                <td>November 4, 2026</td>
+                                <td>2775275</td>
+                                <td>Maria Santos</td>
+                                <td>2024-235-2</td>
+                                <td>School Uniform</td>
+                                <td>₱650.00</td>
+                                <td><span class="status claimed">Claimed</span></td>
+                                <td><a href="#">View Receipt</a></td>
+                            </tr>
+
+                            <tr data-status="pending">
+                                <td>November 3, 2026</td>
+                                <td>2775270</td>
+                                <td>John Reyes</td>
+                                <td>2024-236-3</td>
+                                <td>Test Booklet</td>
+                                <td>₱40.00</td>
+                                <td><span class="status pending">Pending</span></td>
+                                <td><a href="#">View Receipt</a></td>
+                            </tr>
+
+                            <tr data-status="claimed">
+                                <td>November 2, 2026</td>
+                                <td>2775267</td>
+                                <td>Angela Cruz</td>
+                                <td>2024-237-4</td>
+                                <td>Student ID Lace, Handbook</td>
+                                <td>₱230.00</td>
+                                <td><span class="status claimed">Claimed</span></td>
+                                <td><a href="#">View Receipt</a></td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <p id="noTransactions" class="no-transactions" hidden>
+                        No matching transactions found.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- CASH ADVANCE RETURN RECORDS -->
+            <section id="cashAdvanceReturn" class="content-section">
+
+                <div class="section-title">
+                    <h2>Cash Advance Return Records</h2>
+                    <p>Monitor received liquidation reports, supporting receipts, and returned cash from staff.</p>
+                </div>
+
+                <div class="transaction-controls">
+
+                    <input
+                        type="text"
+                        id="cashAdvanceSearch"
+                        placeholder="Search staff name or reference number..."
+                    >
+
+                    <select id="cashAdvanceFilter">
+                        <option value="all">All Liquidation Status</option>
+                        <option value="pending">Pending Verification</option>
+                        <option value="verified">Verified</option>
+                        <option value="discrepancy">With Discrepancy</option>
+                    </select>
+
+                </div>
+
+                <div class="section-scroll">
+
+                    <table id="cashAdvanceTable">
+
+                        <thead>
+                            <tr>
+                                <th>Date Received</th>
+                                <th>Reference No.</th>
+                                <th>Staff Name</th>
+                                <th>Department</th>
+                                <th>Purpose</th>
+                                <th>Original Advance</th>
+                                <th>Total Expenses</th>
+                                <th>Cash Returned</th>
+                                <th>Total Accounted</th>
+                                <th>Status</th>
+                                <th>Proof</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr data-status="pending">
+                                <td>November 6, 2026</td>
+                                <td>CA-2026-002</td>
+                                <td>Maria Garcia</td>
+                                <td>Student Affairs</td>
+                                <td>School Activity</td>
+                                <td>₱15,000.00</td>
+                                <td>₱12,000.00</td>
+                                <td>₱3,000.00</td>
+                                <td>₱15,000.00</td>
+                                <td><span class="status pending">Pending Verification</span></td>
+                                <td><a href="#">View Documents</a></td>
+                            </tr>
+
+                            <tr data-status="verified">
+                                <td>November 6, 2026</td>
+                                <td>CA-2026-001</td>
+                                <td>Juan Dela Cruz</td>
+                                <td>Administration</td>
+                                <td>Office Supplies</td>
+                                <td>₱10,000.00</td>
+                                <td>₱8,500.00</td>
+                                <td>₱1,500.00</td>
+                                <td>₱10,000.00</td>
+                                <td><span class="status verified">Verified</span></td>
+                                <td><a href="#">View Documents</a></td>
+                            </tr>
+
+                            <tr data-status="discrepancy">
+                                <td>November 5, 2026</td>
+                                <td>CA-2026-003</td>
+                                <td>Pedro Santos</td>
+                                <td>General Services</td>
+                                <td>Equipment Purchase</td>
+                                <td>₱20,000.00</td>
+                                <td>₱15,000.00</td>
+                                <td>₱3,000.00</td>
+                                <td>₱18,000.00</td>
+                                <td><span class="status discrepancy">With Discrepancy</span></td>
+                                <td><a href="#">View Documents</a></td>
+                            </tr>
+
+                            <tr data-status="verified">
+                                <td>November 4, 2026</td>
+                                <td>CA-2026-004</td>
+                                <td>Ana Reyes</td>
+                                <td>College Office</td>
+                                <td>Office Materials</td>
+                                <td>₱5,000.00</td>
+                                <td>₱4,200.00</td>
+                                <td>₱800.00</td>
+                                <td>₱5,000.00</td>
+                                <td><span class="status verified">Verified</span></td>
+                                <td><a href="#">View Documents</a></td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <p id="noCashAdvance" class="no-transactions" hidden>
+                        No matching cash advance records found.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- BUDGET REQUEST RECORDS -->
+            <section id="budgetRequests" class="content-section">
+
+                <div class="section-title">
+                    <h2>Budget Request Records</h2>
+                    <p>Review budget requests submitted by instructors and university personnel.</p>
+                </div>
+
+                <div class="transaction-controls">
+
+                    <input
+                        type="text"
+                        id="budgetSearch"
+                        placeholder="Search requester or reference number..."
+                    >
+
+                    <select id="budgetFilter">
+                        <option value="all">All Request Status</option>
+                        <option value="pending">Pending Review</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+
+                </div>
+
+                <div class="section-scroll">
+
+                    <table id="budgetTable">
+
+                        <thead>
+                            <tr>
+                                <th>Date Submitted</th>
+                                <th>Reference No.</th>
+                                <th>Requester</th>
+                                <th>Department</th>
+                                <th>Purpose</th>
+                                <th>Requested Amount</th>
+                                <th>Needed Date</th>
+                                <th>Status</th>
+                                <th>Supporting Documents</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr data-status="pending">
+                                <td>November 8, 2026</td>
+                                <td>BR-2026-001</td>
+                                <td>Maria Garcia</td>
+                                <td>Student Affairs</td>
+                                <td>Student Organization Activity</td>
+                                <td>₱25,000.00</td>
+                                <td>November 20, 2026</td>
+                                <td><span class="status pending">Pending Review</span></td>
+                                <td><a href="#">View Documents</a></td>
+                            </tr>
+
+                            <tr data-status="approved">
+                                <td>November 3, 2026</td>
+                                <td>BR-2026-002</td>
+                                <td>Juan Dela Cruz</td>
+                                <td>Administration</td>
+                                <td>Office Supplies</td>
+                                <td>₱8,000.00</td>
+                                <td>November 15, 2026</td>
+                                <td><span class="status verified">Approved</span></td>
+                                <td><a href="#">View Documents</a></td>
+                            </tr>
+
+                            <tr data-status="rejected">
+                                <td>November 1, 2026</td>
+                                <td>BR-2026-003</td>
+                                <td>Ana Reyes</td>
+                                <td>College Office</td>
+                                <td>Department Meeting</td>
+                                <td>₱5,000.00</td>
+                                <td>November 10, 2026</td>
+                                <td><span class="status discrepancy">Rejected</span></td>
+                                <td><a href="#">View Documents</a></td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <p id="noBudgetRequests" class="no-transactions" hidden>
+                        No matching budget requests found.
+                    </p>
+
+                </div>
+
+            </section>
+
+            
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        © 2026 Northwest Samar State University | Online Payment System
+    </footer>
+
+</body>
+</html>

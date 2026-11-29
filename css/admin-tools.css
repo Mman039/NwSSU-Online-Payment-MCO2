@@ -1,0 +1,206 @@
+/* Gives the administrator's profile and fee tools a clear, compact layout
+   that remains usable on smaller screens and keeps forms easy to scan. */
+:root {
+    --navy: #102a43;
+    --green: #168044;
+    --gold: #e6a12e;
+    --background: #f5f7fa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: #263238;
+    font-family: Arial, sans-serif;
+}
+
+.tools-header {
+    min-height: 64px;
+    padding: 12px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--navy);
+    color: white;
+}
+
+.tools-header a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.tools-header nav,
+.form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tools-main {
+    width: min(1120px, 92%);
+    margin: 28px auto;
+}
+
+h1,
+h2 {
+    color: var(--navy);
+}
+
+.page-intro,
+.tool-card > p {
+    color: #586875;
+    line-height: 1.5;
+}
+
+.tool-card {
+    margin: 20px 0;
+    padding: 22px;
+    background: white;
+    border: 1px solid #d9e0e7;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgb(16 42 67 / 5%);
+}
+
+.tool-card h2 {
+    margin-top: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.form-grid.compact {
+    margin-bottom: 20px;
+}
+
+.form-grid label,
+.search-label {
+    display: grid;
+    gap: 6px;
+    color: #354b5e;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+input,
+select,
+button {
+    min-height: 40px;
+    padding: 9px 10px;
+    border: 1px solid #bdc9d4;
+    border-radius: 5px;
+    font: inherit;
+}
+
+button,
+.button-link {
+    border: 0;
+    background: var(--green);
+    color: white;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover,
+.button-link:hover {
+    background: #106a38;
+}
+
+button.secondary {
+    border: 1px solid #9aabb8;
+    background: white;
+    color: var(--navy);
+}
+
+.danger-button {
+    margin-left: 6px;
+    background: #b42318;
+}
+
+.danger-button:hover {
+    background: #8f1b13;
+}
+
+.danger-button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.button-link {
+    display: inline-block;
+    padding: 11px 15px;
+    border-radius: 5px;
+}
+
+.search-label {
+    margin: 22px 0 6px;
+}
+
+#studentSearch {
+    width: min(440px, 100%);
+    margin-bottom: 12px;
+}
+
+.table-wrap {
+    margin-top: 16px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th,
+td {
+    padding: 11px 9px;
+    border-bottom: 1px solid #e5e9ed;
+    vertical-align: middle;
+}
+
+th {
+    color: var(--navy);
+    background: #f3f6f8;
+}
+
+td button {
+    min-height: 34px;
+}
+
+.message {
+    min-height: 22px;
+    color: #9a3412;
+    font-weight: 700;
+}
+
+.message.success {
+    color: #166534;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 620px) {
+    .tools-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tool-card {
+        padding: 16px;
+    }
+}

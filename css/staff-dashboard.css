@@ -1,0 +1,750 @@
+/* Styles the staff dashboard, transaction table, budget request form,
+   attachment controls, status messages, and responsive layouts. */
+:root {
+    --navy: #000000;
+    --green: #168044;
+    --gold: #E6A12E;
+    --background: #F5F7FA;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: Arial, sans-serif;
+    background-color: var(--background);
+    color: #333;
+}
+
+/* DASHBOARD HEADING */
+.dashboard-heading {
+    width: 90%;
+    max-width: 1100px;
+    margin: 15px auto;
+    flex-shrink: 0;
+}
+
+.dashboard-heading h2 {
+    color: var(--navy);
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+.dashboard-heading p {
+    color: #777;
+    font-size: 13px;
+}
+
+/* MAIN DASHBOARD LAYOUT */
+.dashboard-container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 0 auto 15px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 15px;
+}
+
+/* LEFT SIDEBAR */
+.sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 10px;
+}
+
+.sidebar-link {
+    width: 100%;
+    padding: 13px 12px;
+    text-align: left;
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid #eee;
+    border-radius: 3px;
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: 0.2s;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background-color: #F1F4F8;
+    color: var(--green);
+}
+
+/* LARGE CONTENT BOX */
+.dashboard-content {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 18px;
+    overflow: hidden;
+}
+
+/* CONTENT SWITCHING */
+.content-section {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.content-section.active {
+    display: block;
+}
+
+/* WELCOME SECTION */
+.welcome-section {
+    padding-bottom: 15px;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 18px;
+}
+
+.welcome-section h2 {
+    color: var(--navy);
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.welcome-section p {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* DASHBOARD SUMMARY */
+.dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.summary-card {
+    padding: 20px;
+    background-color: #F8F9FB;
+    border: 1px solid #ddd;
+    border-left: 4px solid var(--green);
+    border-radius: 5px;
+}
+
+.summary-card h3 {
+    color: var(--navy);
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+.summary-card p {
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.view-button {
+    padding: 10px 17px;
+    background-color: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.view-button:hover {
+    background-color: var(--green);
+}
+
+/* CONTENT TITLE */
+.content-title {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 12px;
+}
+
+.content-title h2 {
+    color: var(--navy);
+    font-size: 19px;
+    margin-bottom: 4px;
+}
+
+.content-title p {
+    color: #777;
+    font-size: 13px;
+}
+
+/* PROFILE DETAILS */
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 15px;
+    align-content: start;
+}
+
+.detail-group {
+    min-width: 0;
+    padding: 9px 12px;
+    background-color: #F8F9FB;
+    border-radius: 3px;
+}
+
+.detail-group label {
+    display: block;
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.detail-group p {
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+/* TRANSACTION HEADER */
+.transaction-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 18px;
+    flex-shrink: 0;
+}
+
+.transaction-header .content-title {
+    flex: 1;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.total-transactions {
+    width: 160px;
+    flex-shrink: 0;
+    padding: 12px;
+    background-color: #F8F9FB;
+    border-left: 3px solid var(--green);
+    border-radius: 3px;
+}
+
+.total-transactions label {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.total-transactions p {
+    color: var(--navy);
+    font-size: 21px;
+    font-weight: bold;
+}
+
+/* TRANSACTION HISTORY SCROLLING */
+#transactions.content-section.active {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.transaction-list {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+}
+
+thead {
+    background-color: #F1F4F8;
+    color: var(--navy);
+}
+
+th, td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #ddd;
+    vertical-align: middle;
+}
+
+th {
+    font-weight: bold;
+}
+
+td {
+    color: #555;
+}
+
+tbody tr:hover {
+    background-color: #F8F9FB;
+}
+
+/* PURCHASED ITEMS */
+.item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.item-list span {
+    color: #555;
+    font-size: 11px;
+}
+
+.item-list small {
+    color: var(--green);
+    font-size: 10px;
+    font-weight: bold;
+    margin-top: 3px;
+}
+
+/* AMOUNT */
+.amount {
+    color: var(--navy);
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* STATUS */
+.status {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status.claimed {
+    background-color: #E5F4E9;
+    color: var(--green);
+}
+
+.status.unclaimed {
+    background-color: #FFF3DC;
+    color: #B7791F;
+}
+
+/* ACTION LINK */
+td a {
+    color: var(--navy);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+td a:hover {
+    color: var(--green);
+    text-decoration: underline;
+}
+
+/* FOOTER */
+footer {
+    width: 100%;
+    min-height: 45px;
+    margin-top: auto;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(
+        90deg,
+        #168044 0%,
+        #168044 50%,
+        #E6A12E 100%
+    );
+    color: white;
+    padding: 10px 15px;
+    font-size: clamp(10px, 1.4vw, 14px);
+    text-align: center;
+}
+
+/* ===== BUDGET REQUEST FORM ===== */
+
+/* The form is taller than the box, so the form area scrolls */
+#request.content-section.active {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.request-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* DEMO NOTE AND MESSAGES */
+.demo-note {
+    flex-shrink: 0;
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    background-color: #FDF3E1;
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    color: #7a4f08;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.request-message {
+    flex-shrink: 0;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.request-message.success {
+    padding: 9px 12px;
+    background-color: #F0F6F1;
+    border: 1px solid #D5E5D8;
+    border-radius: 4px;
+    color: var(--green);
+}
+
+.request-message.error {
+    color: #a12622;
+}
+
+.request-message[hidden] {
+    display: none;
+}
+
+/* FORM GRID */
+.request-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 15px;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: #555;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    height: 38px;
+    padding: 9px 11px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: white;
+    color: #333;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+}
+
+.form-group textarea {
+    height: auto;
+    resize: vertical;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(22, 128, 68, 0.15);
+}
+
+.form-group input[readonly] {
+    background-color: #F1F4F8;
+    color: #777;
+}
+
+/* STATUS (read-only) */
+.status-field {
+    display: flex;
+    align-items: center;
+    height: 38px;
+}
+
+.status.pending {
+    background-color: #FFF3DC;
+    color: #B7791F;
+    font-size: 12px;
+    padding: 6px 10px;
+}
+
+/* FILE INPUT */
+.form-group input[type="file"] {
+    padding: 5px 8px;
+    font-size: 12px;
+    color: #555;
+}
+
+.form-group input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 5px 10px;
+    background-color: #F1F4F8;
+    color: var(--navy);
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.form-group input[type="file"]::file-selector-button:hover {
+    border-color: var(--green);
+    color: var(--green);
+}
+
+/* BUTTONS */
+.request-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin: 15px 0 5px;
+    padding-bottom: 4px;
+}
+
+.request-actions .view-button,
+.clear-button {
+    height: 38px;
+}
+
+.clear-button {
+    padding: 0 17px;
+    background-color: white;
+    color: var(--navy);
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.clear-button:hover {
+    border-color: var(--green);
+    color: var(--green);
+}
+
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 800px) {
+
+    .dashboard-heading,
+    .dashboard-container {
+        width: 95%;
+    }
+
+    .sidebar {
+        width: 170px;
+    }
+
+    .dashboard-content {
+        padding: 12px;
+    }
+
+    .dashboard-summary {
+        gap: 10px;
+    }
+
+    .summary-card {
+        padding: 13px;
+    }
+
+    .profile-details {
+        gap: 8px;
+    }
+
+    .detail-group {
+        padding: 8px;
+    }
+
+    .detail-group p {
+        font-size: 12px;
+    }
+
+    table {
+        min-width: 650px;
+    }
+}
+
+/* MOBILE DESIGN */
+@media (max-width: 600px) {
+
+    .dashboard-heading {
+        width: 92%;
+        margin: 12px auto;
+    }
+
+    .dashboard-heading h2 {
+        font-size: 18px;
+    }
+
+    .dashboard-container {
+        width: 92%;
+        gap: 8px;
+    }
+
+    .sidebar {
+        width: 120px;
+        padding: 6px;
+    }
+
+    .sidebar-link {
+        padding: 10px 6px;
+        font-size: 11px;
+    }
+
+    .dashboard-content {
+        padding: 10px;
+    }
+
+    .welcome-section h2 {
+        font-size: 16px;
+    }
+
+    .welcome-section p {
+        font-size: 11px;
+    }
+
+    .dashboard-summary {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .summary-card {
+        padding: 12px;
+    }
+
+    .summary-card h3 {
+        font-size: 13px;
+    }
+
+    .summary-card p {
+        font-size: 11px;
+        margin-bottom: 10px;
+    }
+
+    .view-button {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .content-title h2 {
+        font-size: 16px;
+    }
+
+    .content-title p {
+        font-size: 11px;
+    }
+
+    .profile-details {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .detail-group {
+        padding: 7px 9px;
+    }
+
+    .detail-group label {
+        font-size: 11px;
+        margin-bottom: 3px;
+    }
+
+    .detail-group p {
+        font-size: 12px;
+    }
+
+    .transaction-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .total-transactions {
+        width: 100%;
+    }
+
+    .transaction-list {
+        overflow: auto;
+    }
+
+    table {
+        min-width: 650px;
+        font-size: 11px;
+    }
+
+    th, td {
+        padding: 9px 6px;
+    }
+
+    footer {
+        font-size: 11px;
+    }
+}
+
+/* BUDGET REQUEST FORM - MOBILE */
+@media (max-width: 600px) {
+
+    .request-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .demo-note {
+        font-size: 11px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 12px;
+    }
+
+    .clear-button {
+        padding: 0 10px;
+        font-size: 11px;
+    }
+
+    .request-actions .view-button,
+    .clear-button {
+        height: 34px;
+    }
+}

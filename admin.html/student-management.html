@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Lets administrators maintain student and employee identifiers, configure term fees,
+     create assessments, and download payment reports. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student and Fee Management - NWSSU</title>
+    <link rel="stylesheet" href="../css/admin-tools.css">
+    <link rel="stylesheet" href="../css/theme.css">
+    <script src="../js/api-client.js" defer></script>
+    <script src="../js/admin-tools.js" defer></script>
+    <script src="../js/role-session.js" defer></script>
+</head>
+<body data-required-role="admin">
+    <header class="tools-header">
+        <a href="admin-homepage.html">NWSSU Admin</a>
+        <nav>
+            <a href="admin-homepage.html">Dashboard</a>
+            <a href="student-management.html" aria-current="page">Profiles and Fees</a>
+            <a href="../login.html">Log out</a>
+        </nav>
+    </header>
+
+    <main class="tools-main">
+        <h1>Student and Fee Management</h1>
+        <p class="page-intro">Maintain student records, employee IDs, academic terms, and program fees.</p>
+        <p id="toolsMessage" class="message" role="status" aria-live="polite"></p>
+
+        <section class="tool-card">
+            <h2>Student Profiles</h2>
+            <label class="search-label" for="studentSearch">Search students</label>
+            <input id="studentSearch" type="search" placeholder="Search name, student ID, or program">
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Student ID</th><th>Name</th><th>Email</th><th>Address</th><th>Program</th><th>Year</th><th>Contact</th><th>Password</th></tr></thead>
+                    <tbody id="studentRows"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="tool-card">
+            <h2>Employee IDs</h2>
+            <p>Staff accounts that can use the listed employee ID to sign in.</p>
+            <label class="search-label" for="employeeSearch">Search employees</label>
+            <input id="employeeSearch" type="search" placeholder="Search name or employee ID">
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Account</th><th>Role</th><th>Employee ID</th><th>Password</th></tr></thead>
+                    <tbody id="employeeRows"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="tool-card">
+            <h2>Academic Terms and Fees</h2>
+            <form id="termForm" class="form-grid compact">
+                <label>Academic year
+                    <input id="academicYear" placeholder="2026-2027" pattern="\d{4}-\d{4}" required>
+                </label>
+                <label>Semester
+                    <select id="semester" required>
+                        <option value="1st Semester">1st Semester</option>
+                        <option value="2nd Semester">2nd Semester</option>
+                        <option value="Summer">Summer</option>
+                    </select>
+                </label>
+                <button type="submit">Add academic term</button>
+            </form>
+
+            <form id="feeForm" class="form-grid">
+                <label>Term
+                    <select id="feeTerm" required></select>
+                </label>
+                <input id="feeProgram" maxlength="100" placeholder="Program / course name" required>
+                <label>Year level
+                    <select id="feeYear">
+                        <option value="">All year levels</option>
+                        <option value="1">1st year</option><option value="2">2nd year</option>
+                        <option value="3">3rd year</option><option value="4">4th year</option>
+                        <option value="5">5th year</option><option value="6">6th year</option>
+                        <option value="7">7th year</option><option value="8">8th year</option>
+                    </select>
+                </label>
+                <label>Category
+                    <select id="feeCategory" required>
+                        <option value="tuition">Tuition</option>
+                        <option value="miscellaneous">Miscellaneous</option>
+                        <option value="laboratory">Laboratory</option>
+                        <option value="other">Other</option>
+                    </select>
+                </label>
+                <input id="feeDescription" maxlength="150" placeholder="Fee description" required>
+                <label>Amount (PHP)
+                    <input id="feeAmount" type="number" min="0.01" step="0.01" required>
+                </label>
+                <button type="submit">Add fee</button>
+            </form>
+            <div class="form-actions">
+                <button type="button" id="generateAssessments">Generate missing student assessments</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Term</th><th>Program</th><th>Year</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
+                    <tbody id="feeRows"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="tool-card">
+            <h2>Download Reports</h2>
+            <p>Download current transaction and assessment records as CSV files for spreadsheets.</p>
+            <div class="form-actions">
+                <a class="button-link" href="/api/reports/transactions.csv">Transactions CSV</a>
+                <a class="button-link" href="/api/reports/assessments.csv">Assessments CSV</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

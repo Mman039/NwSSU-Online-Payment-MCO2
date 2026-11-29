@@ -1,0 +1,27 @@
+                  List of relations
+ Schema |          Name          | Type  |   Owner   
+--------+------------------------+-------+-----------
+ public | academic_term          | table | nwssu_app
+ public | administrator          | table | nwssu_app
+ public | assessment_item        | table | nwssu_app
+ public | budget_documents       | table | nwssu_app
+ public | budget_requests        | table | nwssu_app
+ public | cash_advance_documents | table | nwssu_app
+ public | cash_advances          | table | nwssu_app
+ public | claim                  | table | nwssu_app
+ public | digital_receipt        | table | nwssu_app
+ public | item                   | table | nwssu_app
+ public | notifications          | table | nwssu_app
+ public | office                 | table | nwssu_app
+ public | payment                | table | nwssu_app
+ public | program_fee            | table | nwssu_app
+ public | purchase               | table | nwssu_app
+ public | purchase_item          | table | nwssu_app
+ public | receipt_item           | table | nwssu_app
+ public | sessions               | table | nwssu_app
+ public | student                | table | nwssu_app
+ public | student_assessment     | table | nwssu_app
+ public | user_account           | table | nwssu_app
+ public | webhook_events         | table | nwssu_app
+(22 rows)
+

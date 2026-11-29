@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<!-- Student dashboard for account details and saved transactions.
+     The session script protects the page and the dashboard script loads data. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard - NWSSU</title>
+
+    <link rel="stylesheet" href="../css/student-dashboard.css">
+    <link rel="stylesheet" href="../css/student-header.css">
+    <link rel="stylesheet" href="../css/theme.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="navbar">
+
+        <div class="brand">
+            <img src="../photos/nwssu-logo.png" alt="NWSSU Logo">
+            <span>NWSSU</span>
+        </div>
+
+        <nav>
+            <a href="student-homepage.html">Home</a>
+            <a href="student-dashboard.html" class="active">Dashboard</a>
+        </nav>
+
+    </header>
+
+    <!-- DASHBOARD HEADING -->
+    <section class="dashboard-heading">
+
+        <h2>Student Dashboard</h2>
+
+        <p>Manage your student account and payment activities.</p>
+
+    </section>
+
+    <!-- DASHBOARD LAYOUT -->
+    <main class="dashboard-container">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+
+            <button class="sidebar-link active" data-section="welcome">
+                Dashboard
+            </button>
+
+            <button class="sidebar-link" data-section="profile">
+                My Profile
+            </button>
+
+            <button class="sidebar-link" data-section="assessments">
+                Term Assessments
+            </button>
+
+            <button class="sidebar-link" data-section="transactions">
+                Transaction History
+            </button>
+
+        </aside>
+
+        <!-- DASHBOARD CONTENT -->
+        <section class="dashboard-content">
+
+            <!-- WELCOME SECTION -->
+            <div class="content-section active" id="welcome">
+
+                <div class="welcome-section">
+
+                    <h2>Welcome, Student!</h2>
+
+                    <p>
+                        Manage your student information and monitor
+                        your online payment transactions here.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- STUDENT PROFILE -->
+            <div class="content-section" id="profile">
+
+                <div class="content-title">
+                    <h2>Student Information</h2>
+                    <p>Personal Details</p>
+                </div>
+
+                <div class="profile-details">
+
+                    <div class="detail-group">
+                        <label>Full Name:</label>
+                        <p data-student-field="fullName">Loading profile...</p>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Student Number:</label>
+                        <p data-student-field="studentNo">Loading...</p>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Email Address:</label>
+                        <p data-student-field="email">Loading...</p>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Address:</label>
+                        <p data-student-field="address">Loading...</p>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Contact Number:</label>
+                        <p data-student-field="contactNo">Loading...</p>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Course:</label>
+                        <p data-student-field="courseProgram">Loading...</p>
+                    </div>
+
+                    <div class="detail-group">
+                        <label>Year Level:</label>
+                        <p data-student-field="yearLevel">Loading...</p>
+                    </div>
+
+                </div>
+                <p id="profileMessage" role="status" aria-live="polite"></p>
+
+            </div>
+
+                <!-- TERM ASSESSMENTS -->
+                <div class="content-section" id="assessments">
+                    <div class="content-title">
+                        <h2>Term Assessments</h2>
+                        <p>Review and pay the fees assigned to your program and year level.</p>
+                    </div>
+                    <div id="assessmentList" class="assessment-list">
+                        <p>Loading assessments...</p>
+                    </div>
+                    <p id="assessmentMessage" role="status" aria-live="polite"></p>
+                </div>
+
+            <!-- TRANSACTION HISTORY -->
+            <div class="content-section" id="transactions">
+
+                <div class="transaction-header">
+
+                    <div class="content-title">
+                        <h2>Transaction History</h2>
+                        <p>View your previous payment transactions and receipts.</p>
+                    </div>
+
+                    <div class="total-transactions">
+                        <label>Total Transactions</label>
+                        <p>4</p>
+                    </div>
+
+                </div>
+
+                <div class="transaction-list">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Transaction ID</th>
+                                <th>Purchased Items</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th>Receipt</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td>September 29, 2026</td>
+                                <td>2775280</td>
+                                <td>
+                                    <div class="item-list">
+                                        <span>COR</span>
+                                        <span>Student ID Lace</span>
+                                        <span>School Uniform</span>
+                                        <small>3 Items</small>
+                                    </div>
+                                </td>
+                                <td class="amount">₱540.00</td>
+                                <td><span class="status unclaimed">Unclaimed</span></td>
+                                <td><a href="#">View</a></td>
+                            </tr>
+
+                            <tr>
+                                <td>September 22, 2026</td>
+                                <td>2775275</td>
+                                <td>
+                                    <div class="item-list">
+                                        <span>School Uniform</span>
+                                        <small>1 Item</small>
+                                    </div>
+                                </td>
+                                <td class="amount">₱650.00</td>
+                                <td><span class="status claimed">Claimed</span></td>
+                                <td><a href="#">View</a></td>
+                            </tr>
+
+                            <tr>
+                                <td>September 21, 2026</td>
+                                <td>2775270</td>
+                                <td>
+                                    <div class="item-list">
+                                        <span>Test Booklet</span>
+                                        <small>1 Item</small>
+                                    </div>
+                                </td>
+                                <td class="amount">₱40.00</td>
+                                <td><span class="status claimed">Claimed</span></td>
+                                <td><a href="#">View</a></td>
+                            </tr>
+
+                            <tr>
+                                <td>October 28, 2026</td>
+                                <td>2775267</td>
+                                <td>
+                                    <div class="item-list">
+                                        <span>Student ID Lace</span>
+                                        <span>School Uniform</span>
+                                        <span>Student Handbook</span>
+                                        <small>3 Items</small>
+                                    </div>
+                                </td>
+                                <td class="amount">₱880.00</td>
+                                <td><span class="status claimed">Claimed</span></td>
+                                <td><a href="#">View</a></td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        © 2026 Northwest Samar State University | Online Payment System
+    </footer>
+
+    <script src="../js/api-client.js"></script>
+    <script src="../js/student-dashboard.js"></script>
+    <script src="../js/transaction-data.js"></script>
+    <script src="../js/student-assessments.js"></script>
+    <script src="../js/student-session.js"></script>
+
+</body>
+</html>

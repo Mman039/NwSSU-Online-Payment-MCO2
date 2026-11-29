@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Student catalog page with products grouped by type. Catalog scripts
+     connect product buttons to the student's saved cart. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment Catalog - NWSSU</title>
+
+    <link rel="stylesheet" href="../css/payment-catalog.css">
+    <link rel="stylesheet" href="../css/student-header.css">
+    <link rel="stylesheet" href="../css/theme.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="navbar">
+
+        <div class="brand">
+            <img src="../photos/nwssu-logo.png" alt="NWSSU Logo">
+            <span>NWSSU</span>
+        </div>
+
+        <nav>
+            <a href="student-dashboard.html">Dashboard</a>
+            <a href="payment-catalog.html" class="active">Catalog</a>
+            <a href="cart.html">Cart</a>
+        </nav>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <section class="catalog-heading">
+            <h1>Auxiliary Services</h1>
+            <p>Select a category and choose the item you want to add to your cart.</p>
+        </section>
+
+        <!-- CATALOG LAYOUT -->
+        <section class="catalog-container">
+
+            <!-- CATEGORY SIDEBAR -->
+            <aside class="category-sidebar">
+
+                <h3>Categories</h3>
+
+                <button class="category-button active" data-category="school">
+                    School Supplies & Student Requirements
+                </button>
+
+                <button class="category-button" data-category="documents">
+                    Documents & Certifications
+                </button>
+
+                <button class="category-button" data-category="services">
+                    Rentals & Other Services
+                </button>
+
+            </aside>
+
+            <!-- PRODUCTS -->
+            <div class="catalog-products">
+
+                <!-- SCHOOL SUPPLIES -->
+                <section class="product-list active" id="school">
+
+                    <h2>School Supplies & Student Requirements</h2>
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('ID', 60)">+</button>
+                        <div>
+                            <h3>ID</h3>
+                            <p>ID replacement</p>
+                        </div>
+                        <span class="price">₱60.00</span>
+                    </div>
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('Student ID Lace', 80)">+</button>
+                        <div>
+                            <h3>Student ID Lace</h3>
+                            <p>Official university ID lace</p>
+                        </div>
+                        <span class="price">₱80.00</span>
+                    </div>
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('ID Sling', 60)">+</button>
+                        <div>
+                            <h3>ID Sling</h3>
+                            <p>Student</p>
+                        </div>
+                        <span class="price">₱60.00</span>
+                    </div>
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('School Uniform', 450)">+</button>
+                        <div>
+                            <h3>School Uniform</h3>
+                            <p>Student</p>
+                        </div>
+                        <span class="price">₱450.00</span>
+                    </div>
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('Pathfit Uniform', 650)">+</button>
+                        <div>
+                            <h3>Pathfit Uniform</h3>
+                            <p>Student</p>
+                        </div>
+                        <span class="price">₱650.00</span>
+                    </div>
+
+                    <!-- BOOKLET -->
+                    <div class="product-card booklet-card">
+
+                        <div class="product-information">
+                            <h3>Test Booklet (Blue Book)</h3>
+                            <p>₱4.00 per booklet | 2 terms per semester</p>
+
+                            <div class="product-options">
+                                <label for="bookletSubjects">Number of Subjects:</label>
+
+                                <input
+                                    type="number"
+                                    id="bookletSubjects"
+                                    min="1"
+                                    step="1"
+                                    placeholder="Enter subjects"
+                                >
+
+                                <p id="bookletCalculation">
+                                    Enter your number of subjects to calculate the total.
+                                </p>
+                            </div>
+                        </div>
+
+                        <button class="add-button" onclick="addBooklet()">+</button>
+
+                    </div>
+
+                </section>
+
+                <!-- DOCUMENTS AND CERTIFICATIONS -->
+                <section class="product-list" id="documents">
+
+                    <h2>Documents & Certifications</h2>
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('COR', 30)">+</button>
+                        <div>
+                            <h3>COR</h3>
+                            <p>Certificate of Registration</p>
+                        </div>
+                        <span class="price">₱30.00</span>
+                    </div>
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('COG', 20)">+</button>
+                        <div>
+                            <h3>COG</h3>
+                            <p>Certificate of Grades (per semester)</p>
+                        </div>
+                        <span class="price">₱20.00</span>
+                    </div>
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('Medical Certificate', 20)">+</button>
+                        <div>
+                            <h3>Medical Certificate</h3>
+                        </div>
+                        <span class="price">₱20.00</span>
+                    </div>
+                    
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('Transcript of Record', 55)">+</button>
+                        <div>
+                            <h3>Transcript of Record</h3>
+                        </div>
+                        <span class="price">₱55.00</span>
+                    </div>
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('Form 137', 20)">+</button>
+                        <div>
+                            <h3>Form 137</h3>
+                        </div>
+                        <span class="price">₱20.00</span>
+                    </div>
+
+                </section>
+
+                <!-- RENTALS AND OTHER SERVICES -->
+                <section class="product-list" id="services">
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('Turn it in', 1000)">+</button>
+                        <div>
+                            <h3>Turn it in</h3>
+                        </div>
+                        <span class="price">₱1000.00</span>
+                    </div>
+
+    
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('Chairs', 5)">+</button>
+                        <div>
+                            <h3>Chairs</h3>
+                            <p>per day</p>
+                        </div>
+                        <span class="price">₱5.00</span>
+                    </div>
+
+                    
+
+                    <div class="product-card">
+                        <button class="add-button" onclick="selectProduct('Gym', 40)">+</button>
+                        <div>
+                            <h3>Gym</h3>
+                            <p>For students</p>
+                        </div>
+                        <span class="price">₱40.00</span>
+                    </div>
+
+                    <!-- GATE PASS -->
+                    <div class="product-card gatepass-card">
+
+                        <div class="product-information">
+                            <h3>Gate Pass</h3>
+                            <p>Select your vehicle type.</p>
+
+                            <div class="product-options">
+                                <label for="gatePassType">Vehicle Type:</label>
+
+                                <select id="gatePassType">
+                                    <option value="motorcycle-gate-pass">
+                                        Motorcycle - ₱50.00
+                                    </option>
+
+                                    <option value="car-gate-pass">
+                                        Car - ₱75.00
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button class="add-button" onclick="addGatePass()">+</button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+        <p id="selection-message"></p>
+
+    </main>
+
+    <!-- BUY PRODUCT BUTTON -->
+    <div class="buy-container">
+        <button type="button" class="buy-button" id="buyButton" disabled>
+            Buy Product
+        </button>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 Northwest Samar State University | Online Payment System</p>
+    </footer>
+
+    <script src="../js/api-client.js"></script>
+    <script src="../js/payment-store.js"></script>
+    <script src="../js/payment-catalog.js"></script>
+    <script src="../js/student-session.js"></script>
+
+</body>
+</html>

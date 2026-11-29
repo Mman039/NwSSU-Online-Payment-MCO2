@@ -1,0 +1,265 @@
+
+/* Styles the payment review page shared by students and staff. It controls
+   the order summary, GCash instructions, status message, and action buttons. */
+:root {
+    --navy: #000000;
+    --green: #168044;
+    --gold: #E6A12E;
+    --background: #F5F7FA;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: Arial, sans-serif;
+    background-color: var(--background);
+    color: #333;
+}
+/* MAIN CONTENT */
+.payment-container {
+    width: 90%;
+    max-width: 800px;
+    margin: 30px auto;
+    flex: 1;
+}
+
+.payment-container h1 {
+    color: var(--navy);
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+/* PAYMENT SECTIONS */
+.payment-section {
+    background-color: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.payment-section h2 {
+    color: var(--navy);
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+/* ORDER SUMMARY */
+.order-item,
+.total {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    font-size: 14px;
+    border-bottom: 1px solid #eee;
+}
+
+.total {
+    border-bottom: none;
+    border-top: 2px solid var(--green);
+    margin-top: 10px;
+    padding-top: 15px;
+    font-weight: bold;
+    color: var(--navy);
+}
+
+/* PAYMENT METHOD */
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.payment-option input {
+    accent-color: var(--green);
+}
+
+/* PAYMENT DETAILS */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--navy);
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 13px;
+}
+
+.form-group input:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* ACTION BUTTONS */
+.payment-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.back-button,
+.pay-button {
+    width: 180px;
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    border-radius: 3px;
+    text-decoration: none;
+}
+
+.back-button {
+    background-color: var(--navy);
+    color: white;
+}
+
+.pay-button {
+    background-color: var(--green);
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.pay-button:hover {
+    background-color: #116b38;
+}
+
+.demo-payment-note {
+    color: #8a4b08;
+    font-size: 13px;
+    margin: -5px 0 16px;
+}
+
+/* FOOTER */
+footer {
+    width: 100%;
+    min-height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: var(--navy);
+    color: white;
+    font-size: 12px;
+    text-align: center;
+    margin-top: auto;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 600px) {
+
+    .payment-container {
+        width: 92%;
+        margin: 20px auto;
+    }
+
+    .payment-actions {
+        flex-direction: column-reverse;
+    }
+
+    .back-button,
+    .pay-button {
+        width: 100%;
+    }
+
+    footer {
+        font-size: 11px;
+    }
+}
+
+
+/* QR PAYMENT SECTION */
+.qr-payment-section {
+    text-align: center;
+    padding: 25px;
+}
+
+.demo-warning {
+    background: #fff3cd;
+    color: #856404;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.qr-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px auto;
+    padding: 15px;
+    background: white;
+    width: fit-content;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+}
+
+#gcashQR {
+    min-width: 200px;
+    min-height: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.payment-amount {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--navy);
+    margin: 15px 0;
+}
+
+.payment-instructions {
+    text-align: left;
+    margin: 20px 0;
+    line-height: 1.8;
+}
+
+.payment-status-note {
+    background: #e8f4fd;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE QR CODE */
+@media (max-width: 600px) {
+    .qr-container {
+        max-width: 100%;
+    }
+
+    #gcashQR canvas,
+    #gcashQR img {
+        max-width: 100%;
+        height: auto;
+    }
+}

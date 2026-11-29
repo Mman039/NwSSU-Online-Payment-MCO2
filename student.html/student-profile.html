@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<!-- Displays the signed-in student's read-only profile information. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile - NWSSU</title>
+    <link rel="stylesheet" href="../css/student-profile.css">
+    <link rel="stylesheet" href="../css/student-header.css">
+    <link rel="stylesheet" href="../css/theme.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="navbar">
+
+        <div class="brand">
+            <img src="../photos/nwssu-logo.png" alt="NWSSU Logo">
+            <span>NWSSU</span>
+        </div>
+
+        <nav>
+            <a href="student-homepage.html">Home</a>
+            <a href="student-dashboard.html">Dashboard</a>
+            
+        </nav>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="profile-container">
+
+        <section class="profile-card">
+
+            <div class="profile-title">
+                <h2>Student Information</h2>
+                <p>Personal Details</p>
+            </div>
+
+            <div class="profile-details">
+
+                <div class="detail-group">
+                    <label>Full Name:</label>
+                    <p data-student-field="fullName">Loading profile...</p>
+                </div>
+
+                <div class="detail-group">
+                    <label>Student Number:</label>
+                    <p data-student-field="studentNo">Loading...</p>
+                </div>
+
+                <div class="detail-group">
+                    <label>Email Address:</label>
+                    <p data-student-field="email">Loading...</p>
+                </div>
+
+                <div class="detail-group">
+                    <label>Address:</label>
+                    <p data-student-field="address">Loading...</p>
+                </div>
+
+                <div class="detail-group">
+                    <label>Contact Number:</label>
+                    <p data-student-field="contactNo">Loading...</p>
+                </div>
+
+                <div class="detail-group">
+                    <label>Course:</label>
+                    <p data-student-field="courseProgram">Loading...</p>
+                </div>
+
+                <div class="detail-group">
+                    <label>Year Level:</label>
+                    <p data-student-field="yearLevel">Loading...</p>
+                </div>
+
+            </div>
+
+            <p id="profileMessage" role="status" aria-live="polite"></p>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        © 2026 Northwest Samar State University | Online Payment System
+    </footer>
+
+    <script src="../js/api-client.js"></script>
+    <script src="../js/student-profile-data.js"></script>
+    <script src="../js/student-session.js"></script>
+
+</body>
+</html>

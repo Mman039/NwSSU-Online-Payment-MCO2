@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<!-- Admin 2 page for reviewing paid purchases and marking items as claimed.
+     The page uses the dashboard script and shared session check below. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin 2 Dashboard - NWSSU</title>
+
+    <link rel="stylesheet" href="../css/admin2.css">
+    <link rel="stylesheet" href="../css/theme.css">
+</head>
+
+<body data-required-role="admin2">
+
+    <!-- HEADER -->
+    <header class="navbar">
+
+        <div class="header-left">
+
+            <div class="brand">
+                <img src="../photos/nwssu-logo.png" alt="NWSSU Logo">
+                <span>NWSSU</span>
+            </div>
+
+            <nav>
+                <a href="admin2.html" class="active">Dashboard</a>
+            </nav>
+
+        </div>
+
+        <a href="../login.html" class="logout-button">Log out</a>
+
+    </header>
+
+    <!-- DASHBOARD HEADING -->
+    <section class="dashboard-heading">
+        <h2>Admin 2 Dashboard</h2>
+        <p>Manage student purchases and monitor claiming activities.</p>
+    </section>
+
+    <!-- DASHBOARD LAYOUT -->
+    <main class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <button class="sidebar-link active" data-section="welcome">
+                Dashboard
+            </button>
+
+            <button class="sidebar-link" data-section="all-purchases">
+                All Purchases
+            </button>
+
+            <button class="sidebar-link" data-section="unclaimed">
+                Unclaimed
+            </button>
+
+            <button class="sidebar-link" data-section="claimed">
+                Claimed
+            </button>
+
+        </aside>
+
+        <!-- DASHBOARD CONTENT -->
+        <section class="dashboard-content">
+
+            <!-- DASHBOARD OVERVIEW -->
+            <div class="content-section active" id="welcome">
+
+                <div class="welcome-section">
+                    <h2>Welcome, Admin 2!</h2>
+                    <p>
+                        Monitor student purchases, manage claiming records,
+                        and update the status of released items.
+                    </p>
+                </div>
+
+                <div class="dashboard-summary">
+
+                    <div class="summary-card">
+                        <h3>Total Purchases</h3>
+                        <p>All recorded student purchases.</p>
+                        <div class="summary-number" id="totalPurchases">0</div>
+                        <button class="view-button" data-target="all-purchases">
+                            View Purchases
+                        </button>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Unclaimed Purchases</h3>
+                        <p>Items waiting to be claimed.</p>
+                        <div class="summary-number" id="unclaimedPurchases">0</div>
+                        <button class="view-button" data-target="unclaimed">
+                            View Unclaimed
+                        </button>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Claimed Purchases</h3>
+                        <p>Items already received by students.</p>
+                        <div class="summary-number" id="claimedPurchases">0</div>
+                        <button class="view-button" data-target="claimed">
+                            View Claimed
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ALL PURCHASES -->
+            <div class="content-section" id="all-purchases">
+
+                <div class="content-title">
+                    <h2>All Purchases</h2>
+                    <p>View all student purchases and their claiming status.</p>
+                </div>
+
+                <div class="purchase-controls">
+
+                    <div class="total-records">
+                        <label>Total Purchases</label>
+                        <p id="allTotal">0</p>
+                    </div>
+
+                    <input
+                        type="text"
+                        class="search-input"
+                        id="allSearch"
+                        placeholder="Search student or item..."
+                    >
+
+                </div>
+
+                <div class="purchase-list">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Purchased Item</th>
+                                <th>Quantity</th>
+                                <th>Purchase Date</th>
+                                <th>Claim Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="allTableBody"></tbody>
+                    </table>
+
+                    <div class="empty-message" id="allEmpty">
+                        No purchase records found.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- UNCLAIMED PURCHASES -->
+            <div class="content-section" id="unclaimed">
+
+                <div class="content-title">
+                    <h2>Unclaimed Purchases</h2>
+                    <p>Manage purchases that have not yet been received by students.</p>
+                </div>
+
+                <div class="purchase-controls">
+
+                    <div class="total-records">
+                        <label>Total Unclaimed</label>
+                        <p id="unclaimedTotal">0</p>
+                    </div>
+
+                    <input
+                        type="text"
+                        class="search-input"
+                        id="unclaimedSearch"
+                        placeholder="Search student or item..."
+                    >
+
+                </div>
+
+                <div class="purchase-list">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Purchased Item</th>
+                                <th>Quantity</th>
+                                <th>Purchase Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="unclaimedTableBody"></tbody>
+                    </table>
+
+                    <div class="empty-message" id="unclaimedEmpty">
+                        No unclaimed purchases found.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CLAIMED PURCHASES -->
+            <div class="content-section" id="claimed">
+
+                <div class="content-title">
+                    <h2>Claimed Purchases</h2>
+                    <p>View all purchases that have already been released to students.</p>
+                </div>
+
+                <div class="purchase-controls">
+
+                    <div class="total-records">
+                        <label>Total Claimed</label>
+                        <p id="claimedTotal">0</p>
+                    </div>
+
+                    <input
+                        type="text"
+                        class="search-input"
+                        id="claimedSearch"
+                        placeholder="Search student or item..."
+                    >
+
+                </div>
+
+                <div class="purchase-list">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Purchased Item</th>
+                                <th>Quantity</th>
+                                <th>Purchase Date</th>
+                                <th>Claim Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="claimedTableBody"></tbody>
+                    </table>
+
+                    <div class="empty-message" id="claimedEmpty">
+                        No claimed purchases found.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- CLAIM CONFIRMATION MODAL -->
+    <div class="modal-overlay" id="claimModal">
+
+        <div class="modal">
+
+            <h2>Confirm Item Claim</h2>
+
+            <p class="modal-description">
+                Confirm that the student has received the purchased item.
+            </p>
+
+            <div class="modal-details">
+                <p>
+                    <strong>Transaction ID:</strong>
+                    <span id="modalTransaction"></span>
+                </p>
+
+                <p>
+                    <strong>Student Name:</strong>
+                    <span id="modalStudent"></span>
+                </p>
+
+                <p>
+                    <strong>Purchased Item:</strong>
+                    <span id="modalItem"></span>
+                </p>
+            </div>
+
+            <div class="modal-actions">
+                <button class="cancel-button" id="cancelClaim">
+                    Cancel
+                </button>
+
+                <button class="confirm-button" id="confirmClaim">
+                    Confirm Claim
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        © 2026 Northwest Samar State University | Online Payment System
+    </footer>
+
+    <script src="../js/api-client.js"></script>
+    <script src="../js/admin2.js"></script>
+    <script src="../js/role-session.js"></script>
+
+</body>
+</html>
