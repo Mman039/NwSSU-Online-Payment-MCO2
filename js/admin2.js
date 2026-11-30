@@ -1,10 +1,18 @@
+// ================================================================
+// FILE: admin2.js
+// Purpose: This file controls the alternate administrator view and purchase claim actions.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Loads the administrator's claim dashboard after the page is ready.
 // It shows purchases and lets the administrator review and confirm item claims.
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", function() {
     const sidebarLinks = document.querySelectorAll(".sidebar-link");
     const contentSections = document.querySelectorAll(".content-section");
     let purchases = [];
 
+    // This function runs the 'showSection' operation.
     function showSection(sectionId) {
         sidebarLinks.forEach(function(link) {
             link.classList.toggle("active", link.dataset.section === sectionId);
@@ -26,6 +34,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     });
 
+    // This function runs the 'formatDate' operation.
     function formatDate(value) {
         if (!value) return "-";
         const date = new Date(value);
@@ -34,6 +43,7 @@ document.addEventListener("DOMContentLoaded", function() {
             : date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     }
 
+    // This function runs the 'updateSummary' operation.
     function updateSummary() {
         const claimed = purchases.filter(function(purchase) {
             return purchase.status === "Claimed";
@@ -48,6 +58,7 @@ document.addEventListener("DOMContentLoaded", function() {
         document.getElementById("unclaimedTotal").textContent = unclaimed;
     }
 
+    // This function runs the 'createRow' operation.
     function createRow(purchase, includeAction) {
         const row = document.createElement("tr");
         const values = [
@@ -91,6 +102,7 @@ document.addEventListener("DOMContentLoaded", function() {
         return row;
     }
 
+    // This function runs the 'displayTable' operation.
     function displayTable(tableId, emptyId, records, includeAction) {
         const tableBody = document.getElementById(tableId);
         const emptyMessage = document.getElementById(emptyId);
@@ -101,6 +113,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
+    // This function runs the 'searchRecords' operation.
     function searchRecords(records, searchValue) {
         const value = searchValue.toLowerCase().trim();
         return records.filter(function(purchase) {
@@ -114,6 +127,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
+    // This function runs the 'displayAllPurchases' operation.
     function displayAllPurchases() {
         displayTable(
             "allTableBody",
@@ -123,6 +137,7 @@ document.addEventListener("DOMContentLoaded", function() {
         );
     }
 
+    // This function runs the 'displayUnclaimed' operation.
     function displayUnclaimed() {
         const unclaimed = purchases.filter(function(purchase) {
             return purchase.status === "Unclaimed";
@@ -135,6 +150,7 @@ document.addEventListener("DOMContentLoaded", function() {
         );
     }
 
+    // This function runs the 'displayClaimed' operation.
     function displayClaimed() {
         const claimed = purchases.filter(function(purchase) {
             return purchase.status === "Claimed";
@@ -147,6 +163,7 @@ document.addEventListener("DOMContentLoaded", function() {
         );
     }
 
+    // This function runs the 'refreshDashboard' operation.
     function refreshDashboard() {
         updateSummary();
         displayAllPurchases();
@@ -175,6 +192,7 @@ document.addEventListener("DOMContentLoaded", function() {
         claimModal.classList.add("show");
     });
 
+    // This function runs the 'closeClaimModal' operation.
     function closeClaimModal() {
         claimModal.classList.remove("show");
         selectedPurchase = null;

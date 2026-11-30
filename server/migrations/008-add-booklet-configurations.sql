@@ -1,3 +1,10 @@
+-- ================================================================
+-- FILE: 008-add-booklet-configurations.sql
+-- Purpose: This file creates or changes database tables, fields, rules, or test data.
+-- Read each SQL statement carefully because it directly changes saved data or database structure.
+-- ================================================================
+
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS booklet_configuration (
     program_id BIGINT NOT NULL REFERENCES program(program_id) ON DELETE CASCADE,
     year_level SMALLINT NOT NULL CHECK (year_level BETWEEN 1 AND 4),

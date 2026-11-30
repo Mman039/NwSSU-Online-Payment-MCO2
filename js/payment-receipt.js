@@ -1,5 +1,12 @@
+// ================================================================
+// FILE: payment-receipt.js
+// Purpose: This file reads payment details and shows the final receipt.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Loads the transaction from the server. Pending payments are checked with
 // Xendit before receipt details and purchased items are shown.
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", async function() {
     const transactionId = new URLSearchParams(window.location.search).get("transactionId");
     const receiptError = document.querySelector(".receipt-status");

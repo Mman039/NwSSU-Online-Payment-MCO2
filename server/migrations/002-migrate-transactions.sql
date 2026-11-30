@@ -1,3 +1,9 @@
+-- ================================================================
+-- FILE: 002-migrate-transactions.sql
+-- Purpose: This file creates or changes database tables, fields, rules, or test data.
+-- Read each SQL statement carefully because it directly changes saved data or database structure.
+-- ================================================================
+
 -- Move old transaction records into the current purchase, payment, and receipt
 -- tables. If the old transaction tables are absent, this migration does nothing.
 DO $$
@@ -7,12 +13,14 @@ BEGIN
         RETURN;
     END IF;
 
+    -- This statement adds, changes, or removes saved database records.
     INSERT INTO office (office_name)
     SELECT DISTINCT claim_office
     FROM transaction_items
     WHERE claim_office IS NOT NULL
     ON CONFLICT (office_name) DO NOTHING;
 
+    -- This statement adds, changes, or removes saved database records.
     INSERT INTO item (product_code, item_name, unit_price, office_id)
     SELECT DISTINCT ON (legacy.product_id)
            legacy.product_id,
@@ -24,6 +32,7 @@ BEGIN
     ORDER BY legacy.product_id, legacy.id
     ON CONFLICT (product_code) DO NOTHING;
 
+    -- This statement adds, changes, or removes saved database records.
     INSERT INTO purchase
         (purchase_ref, user_id, student_id, purchase_date, total_amount, purchase_status)
     SELECT legacy.id,
@@ -36,6 +45,7 @@ BEGIN
     LEFT JOIN student ON student.user_id = legacy.user_id
     ON CONFLICT (purchase_ref) DO NOTHING;
 
+    -- This statement adds, changes, or removes saved database records.
     INSERT INTO payment
         (purchase_id, amount, transaction_ref, payment_date, payment_status, or_no,
          payment_method, currency, created_at)
@@ -55,8 +65,10 @@ BEGIN
     JOIN purchase ON purchase.purchase_ref = legacy.id
     ON CONFLICT (transaction_ref) DO NOTHING;
 
+    -- This statement creates or changes a database table, field, or index.
     ALTER TABLE purchase_item ADD COLUMN legacy_transaction_item_id BIGINT;
 
+    -- This statement adds, changes, or removes saved database records.
     INSERT INTO purchase_item
         (purchase_id, item_id, quantity, unit_price, subtotal, legacy_transaction_item_id)
     SELECT purchase.purchase_id,
@@ -69,6 +81,7 @@ BEGIN
     JOIN purchase ON purchase.purchase_ref = legacy.transaction_id
     JOIN item ON item.product_code = legacy.product_id;
 
+    -- This statement adds, changes, or removes saved database records.
     INSERT INTO claim
         (purchase_item_id, claim_date, claim_status)
     SELECT purchase_item.purchase_item_id,
@@ -79,6 +92,7 @@ BEGIN
       ON legacy.id = purchase_item.legacy_transaction_item_id
     ON CONFLICT (purchase_item_id) DO NOTHING;
 
+    -- This statement adds, changes, or removes saved database records.
     INSERT INTO digital_receipt
         (payment_id, office_id, receipt_no, issued_at, receipt_status)
     SELECT payment.payment_id,
@@ -92,6 +106,7 @@ BEGIN
     WHERE payment.payment_status = 'paid'
     ON CONFLICT (payment_id) DO NOTHING;
 
+    -- This statement adds, changes, or removes saved database records.
     INSERT INTO receipt_item (receipt_id, purchase_item_id)
     SELECT receipt.receipt_id, purchase_item.purchase_item_id
     FROM digital_receipt receipt
@@ -99,8 +114,11 @@ BEGIN
     JOIN purchase_item ON purchase_item.purchase_id = payment.purchase_id
     ON CONFLICT (purchase_item_id) DO NOTHING;
 
+    -- This statement creates or changes a database table, field, or index.
     ALTER TABLE purchase_item DROP COLUMN legacy_transaction_item_id;
+    -- This statement creates or changes a database table, field, or index.
     DROP TABLE transaction_items;
+    -- This statement creates or changes a database table, field, or index.
     DROP TABLE transactions;
 END
 $$;

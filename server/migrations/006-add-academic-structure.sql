@@ -1,18 +1,28 @@
+-- ================================================================
+-- FILE: 006-add-academic-structure.sql
+-- Purpose: This file creates or changes database tables, fields, rules, or test data.
+-- Read each SQL statement carefully because it directly changes saved data or database structure.
+-- ================================================================
+
+-- This statement creates or changes a database table, field, or index.
 ALTER TABLE student
     ADD COLUMN IF NOT EXISTS email VARCHAR(254),
     ADD COLUMN IF NOT EXISTS address TEXT,
     ADD COLUMN IF NOT EXISTS department_id BIGINT,
     ADD COLUMN IF NOT EXISTS program_id BIGINT;
 
+-- This statement creates or changes a database table, field, or index.
 ALTER TABLE claim
     ADD COLUMN IF NOT EXISTS admin_id BIGINT;
 
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS department (
     department_id BIGSERIAL PRIMARY KEY,
     department_code VARCHAR(20) NOT NULL UNIQUE,
     department_name VARCHAR(100) NOT NULL
 );
 
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS program (
     program_id BIGSERIAL PRIMARY KEY,
     department_id BIGINT NOT NULL REFERENCES department(department_id) ON DELETE CASCADE,
@@ -21,6 +31,7 @@ CREATE TABLE IF NOT EXISTS program (
     UNIQUE (department_id, program_name)
 );
 
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS subject (
     subject_id BIGSERIAL PRIMARY KEY,
     program_id BIGINT NOT NULL REFERENCES program(program_id) ON DELETE CASCADE,
@@ -32,17 +43,21 @@ CREATE TABLE IF NOT EXISTS subject (
     UNIQUE (program_id, year_level, semester, subject_title)
 );
 
+-- This statement creates or changes a database table, field, or index.
 ALTER TABLE student
     DROP CONSTRAINT IF EXISTS student_department_fk,
     DROP CONSTRAINT IF EXISTS student_program_fk;
+-- This statement creates or changes a database table, field, or index.
 ALTER TABLE student
     ADD CONSTRAINT student_department_fk
         FOREIGN KEY (department_id) REFERENCES department(department_id),
     ADD CONSTRAINT student_program_fk
         FOREIGN KEY (program_id) REFERENCES program(program_id);
 
+-- This statement creates or changes a database table, field, or index.
 ALTER TABLE claim
     DROP CONSTRAINT IF EXISTS claim_admin_fk;
+-- This statement creates or changes a database table, field, or index.
 ALTER TABLE claim
     ADD CONSTRAINT claim_admin_fk
         FOREIGN KEY (admin_id) REFERENCES administrator(admin_id);
@@ -61,26 +76,32 @@ BEGIN
                        role_constraint.conname);
     END LOOP;
 
+    -- This statement adds, changes, or removes saved database records.
     UPDATE user_account SET role = 'cashier'
         WHERE role IN ('admin', 'staff');
+    -- This statement adds, changes, or removes saved database records.
     UPDATE user_account SET role = 'asbao'
         WHERE role = 'admin2';
+    -- This statement creates or changes a database table, field, or index.
     ALTER TABLE user_account
         ADD CONSTRAINT user_account_role_check
         CHECK (role IN ('student', 'cashier', 'asbao'));
 END $$;
 
+-- This statement adds, changes, or removes saved database records.
 INSERT INTO department (department_code, department_name)
 VALUES ('CCIS', 'College of Computing and Information Sciences')
 ON CONFLICT (department_code) DO UPDATE
 SET department_name = EXCLUDED.department_name;
 
+-- This statement adds, changes, or removes saved database records.
 INSERT INTO program (department_id, program_code, program_name)
 SELECT department_id, 'BSCS', 'Bachelor of Science in Computer Science'
 FROM department WHERE department_code = 'CCIS'
 ON CONFLICT (department_id, program_name) DO UPDATE
 SET program_code = EXCLUDED.program_code;
 
+-- This statement adds, changes, or removes saved database records.
 INSERT INTO subject (program_id, year_level, semester, subject_code, subject_title, units)
 SELECT p.program_id, v.year_level, v.semester, v.subject_code, v.subject_title, v.units
 FROM program p

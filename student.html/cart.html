@@ -1,3 +1,9 @@
+<!-- ================================================================
+FILE: cart.html
+Purpose: This page lists selected cart items before checkout.
+The sections below describe the visible layout and controls.
+================================================================ -->
+
 <!DOCTYPE html>
 <html lang="en">
 <!-- Student cart page. It lets students review selected items and continue
@@ -16,6 +22,7 @@
 <body>
 
     <!-- HEADER -->
+    <!-- The header contains the page title and navigation controls. -->
     <header class="navbar">
 
         <div class="brand">
@@ -23,6 +30,7 @@
             <span>NWSSU</span>
         </div>
 
+        <!-- These links move the user between related pages. -->
         <nav>
             <a href="student-dashboard.html">Dashboard</a>
             <a href="payment-catalog.html">Catalog</a>
@@ -33,17 +41,21 @@
     </header>
 
     <!-- MAIN CONTENT -->
+    <!-- The main area contains the page's primary content or task. -->
     <main>
 
+        <!-- This section groups related information or actions. -->
         <section class="cart-heading">
             <h1>My Cart</h1>
             <p>Review your selected school items.</p>
         </section>
 
         <!-- CART ITEMS -->
+        <!-- This section groups related information or actions. -->
         <section class="cart-list" id="cartList" aria-live="polite"></section>
 
         <!-- TOTAL -->
+        <!-- This section groups related information or actions. -->
         <section class="cart-total">
             <h3>
                 Total Amount:
@@ -67,6 +79,7 @@
     </main>
 
     <!-- FOOTER -->
+    <!-- The footer shows closing information at the bottom of the page. -->
     <footer>
         <p>© 2026 Northwest Samar State University | Online Payment System</p>
     </footer>

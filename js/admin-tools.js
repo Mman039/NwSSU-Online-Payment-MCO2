@@ -1,3 +1,10 @@
+// ================================================================
+// FILE: admin-tools.js
+// Purpose: This file handles student search and booklet configuration tools.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", function() {
     const message = document.getElementById("toolsMessage");
     const studentRows = document.getElementById("studentRows");
@@ -18,12 +25,14 @@ document.addEventListener("DOMContentLoaded", function() {
     let subjectRequest = 0;
     let subjectsLoaded = false;
 
+    // This function runs the 'cell' operation.
     function cell(value) {
         const element = document.createElement("td");
         element.textContent = value == null || value === "" ? "—" : String(value);
         return element;
     }
 
+    // This function runs the 'showMessage' operation.
     function showMessage(text) {
         if (message) message.textContent = text;
         if (confirmation) {
@@ -32,6 +41,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
+    // This function runs the 'renderStudents' operation.
     function renderStudents(rows) {
         studentRows.replaceChildren();
         if (!rows.length) {
@@ -61,6 +71,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
+    // This function runs the 'searchStudents' operation.
     async function searchStudents() {
         const requestId = ++searchRequest;
         const query = searchInput.value.trim();
@@ -78,6 +89,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
+    // This function runs the 'updateTotal' operation.
     function updateTotal() {
         const quantity = Number(quantityInput.value);
         total.textContent = Number.isInteger(quantity) && quantity >= 0
@@ -85,6 +97,7 @@ document.addEventListener("DOMContentLoaded", function() {
             : "₱4.00 per booklet";
     }
 
+    // This function runs the 'updateSelectedSubjectCount' operation.
     function updateSelectedSubjectCount() {
         const selectedCount = subjectField.querySelectorAll('input[type="checkbox"]:checked').length;
         quantityInput.value = selectedCount ? String(selectedCount * 2) : "";
@@ -92,6 +105,7 @@ document.addEventListener("DOMContentLoaded", function() {
         updateTotal();
     }
 
+    // This function runs the 'renderSubjects' operation.
     function renderSubjects(selectedIds, bookletCount, emptyMessage) {
         subjectField.replaceChildren();
         const legend = document.createElement("legend");
@@ -131,6 +145,7 @@ document.addEventListener("DOMContentLoaded", function() {
         updateSelectedSubjectCount();
     }
 
+    // This function runs the 'loadSubjects' operation.
     async function loadSubjects() {
         const requestId = ++subjectRequest;
         subjects = [];
@@ -164,6 +179,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
+    // This function runs the 'renderConfigurations' operation.
     function renderConfigurations(configurations) {
         configurationRows.replaceChildren();
         if (!configurations.length) {
@@ -188,11 +204,13 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
+    // This function runs the 'loadConfigurations' operation.
     async function loadConfigurations() {
         const result = await Api.request("/api/booklet-configurations");
         renderConfigurations(result.configurations);
     }
 
+    // This function runs the 'loadAcademicOptions' operation.
     async function loadAcademicOptions() {
         const result = await Api.request("/api/academic/options");
         programs = result.programs;

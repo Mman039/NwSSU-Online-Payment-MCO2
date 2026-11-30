@@ -1,3 +1,9 @@
+// ================================================================
+// FILE: catalog.js
+// Purpose: This file provides catalog behavior for the online payment system.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // These catalog entries are the server's trusted prices. Browser cart prices
 // are only for display, so checkout uses these values to calculate the amount.
 const studentProducts = [
@@ -19,11 +25,13 @@ const studentProducts = [
     { id: "test-booklet", name: "Test Booklet (Blue Book)", priceCents: 400 }
 ];
 
+// This function runs the 'getProductsForRole' operation.
 function getProductsForRole(role) {
     if (role === "student") return studentProducts;
     return [];
 }
 
+// This function runs the 'normalizeOrder' operation.
 function normalizeOrder(role, submittedItems) {
     if (!Array.isArray(submittedItems) || submittedItems.length === 0 || submittedItems.length > 50) {
         throw new Error("Your cart is empty or contains too many items.");

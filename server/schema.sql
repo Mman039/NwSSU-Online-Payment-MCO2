@@ -1,4 +1,11 @@
+-- ================================================================
+-- FILE: schema.sql
+-- Purpose: This file creates or changes database tables, fields, rules, or test data.
+-- Read each SQL statement carefully because it directly changes saved data or database structure.
+-- ================================================================
+
 -- Main database layout for accounts, student/admin profiles, and login sessions.
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS user_account (
     user_id BIGSERIAL PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
@@ -10,6 +17,7 @@ CREATE TABLE IF NOT EXISTS user_account (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS sessions (
     token_hash CHAR(64) PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES user_account(user_id) ON DELETE CASCADE,
@@ -17,8 +25,10 @@ CREATE TABLE IF NOT EXISTS sessions (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- This statement creates or changes a database table, field, or index.
 CREATE INDEX IF NOT EXISTS sessions_expires_at_idx ON sessions (expires_at);
 
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS student (
     student_id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL UNIQUE REFERENCES user_account(user_id) ON DELETE CASCADE,
@@ -28,6 +38,7 @@ CREATE TABLE IF NOT EXISTS student (
     contact_no VARCHAR(20)
 );
 
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS administrator (
     admin_id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL UNIQUE REFERENCES user_account(user_id) ON DELETE CASCADE,
@@ -36,15 +47,18 @@ CREATE TABLE IF NOT EXISTS administrator (
 );
 
 -- Catalog and purchase tables keep the server's prices and payment history.
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS office (
     office_id BIGSERIAL PRIMARY KEY,
     office_name VARCHAR(100) NOT NULL UNIQUE
 );
 
+-- This statement adds, changes, or removes saved database records.
 INSERT INTO office (office_name)
 VALUES ('Cashier')
 ON CONFLICT (office_name) DO NOTHING;
 
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS item (
     item_id BIGSERIAL PRIMARY KEY,
     product_code VARCHAR(100) NOT NULL UNIQUE,
@@ -54,6 +68,7 @@ CREATE TABLE IF NOT EXISTS item (
     is_available BOOLEAN NOT NULL DEFAULT TRUE
 );
 
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS purchase (
     purchase_id BIGSERIAL PRIMARY KEY,
     purchase_ref VARCHAR(50) NOT NULL UNIQUE,
@@ -65,11 +80,14 @@ CREATE TABLE IF NOT EXISTS purchase (
         CHECK (purchase_status IN ('pending', 'paid', 'failed'))
 );
 
+-- This statement creates or changes a database table, field, or index.
 CREATE INDEX IF NOT EXISTS purchase_user_date_idx
     ON purchase (user_id, purchase_date DESC);
+-- This statement creates or changes a database table, field, or index.
 CREATE INDEX IF NOT EXISTS purchase_status_idx ON purchase (purchase_status);
 
 -- A purchase has one payment record. The Xendit invoice ID links it to checkout.
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS payment (
     payment_id BIGSERIAL PRIMARY KEY,
     purchase_id BIGINT NOT NULL UNIQUE REFERENCES purchase(purchase_id) ON DELETE CASCADE,
@@ -86,6 +104,7 @@ CREATE TABLE IF NOT EXISTS payment (
 );
 
 -- Receipts and receipt items are created after the payment is confirmed as paid.
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS digital_receipt (
     receipt_id BIGSERIAL PRIMARY KEY,
     payment_id BIGINT NOT NULL UNIQUE REFERENCES payment(payment_id) ON DELETE CASCADE,
@@ -96,6 +115,7 @@ CREATE TABLE IF NOT EXISTS digital_receipt (
         CHECK (receipt_status IN ('issued', 'void'))
 );
 
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS purchase_item (
     purchase_item_id BIGSERIAL PRIMARY KEY,
     purchase_id BIGINT NOT NULL REFERENCES purchase(purchase_id) ON DELETE CASCADE,
@@ -105,10 +125,12 @@ CREATE TABLE IF NOT EXISTS purchase_item (
     subtotal NUMERIC(10, 2) NOT NULL CHECK (subtotal >= 0)
 );
 
+-- This statement creates or changes a database table, field, or index.
 CREATE INDEX IF NOT EXISTS purchase_item_purchase_idx
     ON purchase_item (purchase_id);
 
 -- Each purchased item can be claimed from its assigned office once.
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS claim (
     claim_id BIGSERIAL PRIMARY KEY,
     purchase_item_id BIGINT NOT NULL UNIQUE
@@ -119,6 +141,7 @@ CREATE TABLE IF NOT EXISTS claim (
         CHECK (claim_status IN ('unclaimed', 'claimed'))
 );
 
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS receipt_item (
     receipt_item_id BIGSERIAL PRIMARY KEY,
     receipt_id BIGINT NOT NULL REFERENCES digital_receipt(receipt_id) ON DELETE CASCADE,
@@ -127,6 +150,7 @@ CREATE TABLE IF NOT EXISTS receipt_item (
 );
 
 -- Save provider event IDs so a repeated callback is not processed twice.
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS webhook_events (
     event_id TEXT PRIMARY KEY,
     event_type TEXT NOT NULL,
@@ -134,6 +158,7 @@ CREATE TABLE IF NOT EXISTS webhook_events (
 );
 
 -- Notifications are saved per user and can be marked as read.
+-- This statement creates or changes a database table, field, or index.
 CREATE TABLE IF NOT EXISTS notifications (
     id BIGSERIAL PRIMARY KEY,
     recipient_id BIGINT NOT NULL REFERENCES user_account(user_id) ON DELETE CASCADE,
@@ -146,5 +171,6 @@ CREATE TABLE IF NOT EXISTS notifications (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- This statement creates or changes a database table, field, or index.
 CREATE INDEX IF NOT EXISTS notifications_recipient_created_idx
     ON notifications (recipient_id, created_at DESC);

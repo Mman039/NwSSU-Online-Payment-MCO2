@@ -1,3 +1,9 @@
+// ================================================================
+// FILE: security.test.js
+// Purpose: This file provides security.test behavior for the online payment system.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Tests the catalog and security helpers without calling the live database
 // or payment provider, so these checks are safe to run during development.
 const test = require("node:test");

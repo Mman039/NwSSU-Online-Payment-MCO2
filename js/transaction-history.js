@@ -1,9 +1,17 @@
+// ================================================================
+// FILE: transaction-history.js
+// Purpose: This file loads and displays the signed-in student's transaction history.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Loads the signed-in student's transaction history from the API and
 // creates the table rows using text-safe DOM updates.
+// This function runs the 'formatHistoryAmount' operation.
 function formatHistoryAmount(amount) {
     return "₱" + Number(amount).toFixed(2);
 }
 
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", async function() {
     const tableBodies = [
         {

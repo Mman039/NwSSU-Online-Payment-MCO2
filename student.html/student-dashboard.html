@@ -1,3 +1,9 @@
+<!-- ================================================================
+FILE: student-dashboard.html
+Purpose: This page shows the student's dashboard, profile, and transaction sections.
+The sections below describe the visible layout and controls.
+================================================================ -->
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -17,6 +23,7 @@
 <body>
 
     <!-- HEADER -->
+    <!-- The header contains the page title and navigation controls. -->
     <header class="navbar">
 
         <div class="brand">
@@ -24,6 +31,7 @@
             <span>NWSSU</span>
         </div>
 
+        <!-- These links move the user between related pages. -->
         <nav>
             <a href="student-homepage.html">Home</a>
             <a href="student-dashboard.html" class="active">Dashboard</a>
@@ -32,6 +40,7 @@
     </header>
 
     <!-- DASHBOARD HEADING -->
+    <!-- This section groups related information or actions. -->
     <section class="dashboard-heading">
 
         <h2>Student Dashboard</h2>
@@ -41,9 +50,11 @@
     </section>
 
     <!-- DASHBOARD LAYOUT -->
+    <!-- The main area contains the page's primary content or task. -->
     <main class="dashboard-container">
 
         <!-- LEFT SIDEBAR -->
+        <!-- The sidebar contains navigation or supporting page controls. -->
         <aside class="sidebar">
 
             <button class="sidebar-link active" data-section="welcome">
@@ -61,6 +72,7 @@
         </aside>
 
         <!-- DASHBOARD CONTENT -->
+        <!-- This section groups related information or actions. -->
         <section class="dashboard-content">
 
             <!-- WELCOME SECTION -->
@@ -148,6 +160,7 @@
 
                 <div class="transaction-list">
 
+                    <!-- This table organizes records into labeled columns and rows. -->
                     <table>
 
                         <thead>
@@ -173,6 +186,7 @@
     </main>
 
     <!-- FOOTER -->
+    <!-- The footer shows closing information at the bottom of the page. -->
     <footer>
         © 2026 Northwest Samar State University | Online Payment System
     </footer>

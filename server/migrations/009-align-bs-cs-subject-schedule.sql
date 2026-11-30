@@ -1,3 +1,10 @@
+-- ================================================================
+-- FILE: 009-align-bs-cs-subject-schedule.sql
+-- Purpose: This file creates or changes database tables, fields, rules, or test data.
+-- Read each SQL statement carefully because it directly changes saved data or database structure.
+-- ================================================================
+
+-- This statement adds, changes, or removes saved database records.
 UPDATE subject
 SET semester = CASE
     WHEN year_level = 1 AND subject_code IN ('CC-CP1', 'CC-DIS1')
@@ -25,6 +32,7 @@ WHERE subject.program_id = program.program_id
       OR (subject.year_level = 4 AND subject.subject_code IN ('CC-DM', 'GE-RIZ'))
   );
 
+-- This statement adds, changes, or removes saved database records.
 DELETE FROM booklet_configuration configuration
 USING program
 WHERE configuration.program_id = program.program_id
@@ -38,6 +46,7 @@ WHERE configuration.program_id = program.program_id
         AND subject.semester = configuration.semester
   );
 
+-- This statement adds, changes, or removes saved database records.
 UPDATE booklet_configuration configuration
 SET subject_ids = ARRAY(
         SELECT selected.subject_id

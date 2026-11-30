@@ -1,3 +1,9 @@
+// ================================================================
+// FILE: index.js
+// Purpose: This file provides index behavior for the online payment system.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Main application server. It serves the web pages, checks user sessions,
 // saves purchases, connects Xendit, and handles role-based API requests.
 require("dotenv").config({ path: require("node:path").resolve(__dirname, "../.env") });
@@ -28,10 +34,12 @@ app.use((req, res, next) => {
     next();
 });
 
+// This function runs the 'asyncRoute' operation.
 function asyncRoute(handler) {
     return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 }
 
+// This function runs the 'parseCookies' operation.
 function parseCookies(header = "") {
     return Object.fromEntries(header.split(";").map((part) => {
         const separator = part.indexOf("=");
@@ -45,6 +53,7 @@ function parseCookies(header = "") {
     }));
 }
 
+// This function runs the 'setSessionCookie' operation.
 function setSessionCookie(res, token) {
     const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
     res.setHeader(
@@ -53,12 +62,14 @@ function setSessionCookie(res, token) {
     );
 }
 
+// This function runs the 'normalizeRole' operation.
 function normalizeRole(role) {
     if (role === "admin") return "cashier";
     if (role === "admin2") return "asbao";
     return role;
 }
 
+// This function runs the 'clearSessionCookie' operation.
 function clearSessionCookie(res) {
     const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
     res.setHeader(
@@ -67,6 +78,7 @@ function clearSessionCookie(res) {
     );
 }
 
+// This function runs the 'requireJsonAndSameOrigin' operation.
 function requireJsonAndSameOrigin(req, res, next) {
     if (!req.is("application/json")) {
         return res.status(415).json({ error: "This endpoint requires a JSON request." });
@@ -86,6 +98,7 @@ function requireJsonAndSameOrigin(req, res, next) {
     next();
 }
 
+// This function runs the 'findSessionUser' operation.
 async function findSessionUser(req, res) {
     const token = parseCookies(req.headers.cookie)[sessionCookie];
     if (!token) return null;
@@ -119,6 +132,7 @@ const authenticate = asyncRoute(async (req, res, next) => {
     next();
 });
 
+// This function runs the 'allowRoles' operation.
 function allowRoles(...roles) {
     return (req, res, next) => {
         if (!roles.includes(req.user.role)) {
@@ -128,6 +142,7 @@ function allowRoles(...roles) {
     };
 }
 
+// This function runs the 'readStudentFields' operation.
 function readStudentFields(body) {
     const studentNo = typeof body?.studentNo === "string" ? body.studentNo.trim() : "";
     const fullName = typeof body?.fullName === "string" ? body.fullName.trim() : "";
@@ -151,17 +166,20 @@ function readStudentFields(body) {
     };
 }
 
+// This function runs the 'csvCell' operation.
 function csvCell(value) {
     const text = value == null ? "" : String(value);
     const safeText = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
     return `"${safeText.replace(/"/g, '""')}"`;
 }
 
+// This function runs the 'displayStatus' operation.
 function displayStatus(status) {
     if (status === "paid") return "Fully Paid";
     return "Unpaid";
 }
 
+// This function runs the 'getXenditTestKey' operation.
 function getXenditTestKey() {
     const secretKey = process.env.XENDIT_SECRET_KEY;
     return secretKey?.startsWith("xnd_") && !secretKey.includes("production")
@@ -227,6 +245,7 @@ const transactionSelect = `
     LEFT JOIN claim ON claim.purchase_item_id = line.purchase_item_id
 `;
 
+// This function runs the 'serializeTransaction' operation.
 function serializeTransaction(row) {
     return {
         transactionId: row.transactionId,
@@ -252,6 +271,7 @@ function serializeTransaction(row) {
     };
 }
 
+// This function runs the 'loadTransaction' operation.
 async function loadTransaction(transactionId, user) {
     const conditions = user.role === "student"
         ? "WHERE (p.purchase_ref = $1 OR pay.or_no = $1) AND p.user_id = $2"
@@ -269,6 +289,7 @@ async function loadTransaction(transactionId, user) {
     return result.rows[0] ? serializeTransaction(result.rows[0]) : null;
 }
 
+// This function runs the 'markPaymentPaid' operation.
 async function markPaymentPaid(client, invoiceId, transactionId) {
     // Only confirmed payments reach this function. Updating the payment,
     // purchase, and receipt together keeps the saved records in sync.
@@ -334,6 +355,7 @@ async function markPaymentPaid(client, invoiceId, transactionId) {
     return updated.rowCount > 0;
 }
 
+// This function runs the 'markPaymentFailed' operation.
 async function markPaymentFailed(transactionId) {
     await pool.query(
         `WITH failed AS (
@@ -349,6 +371,7 @@ async function markPaymentFailed(transactionId) {
     );
 }
 
+// This function runs the 'synchronizeCatalog' operation.
 async function synchronizeCatalog() {
     const productsByCode = new Map();
     for (const product of [
@@ -381,6 +404,7 @@ async function synchronizeCatalog() {
     }
 }
 
+// This server route handles POST requests for the requested route.
 app.post(
     // XENDIT WEBHOOK
     // This route receives payment events from Xendit. It verifies the private
@@ -456,6 +480,7 @@ app.use("/api", (req, res, next) => {
     next();
 });
 
+// This server route handles POST requests for /api/auth/login.
 app.post("/api/auth/login", requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const identifier = typeof req.body?.username === "string"
         ? req.body.username.trim()
@@ -497,10 +522,12 @@ app.post("/api/auth/login", requireJsonAndSameOrigin, asyncRoute(async (req, res
     });
 }));
 
+// This server route handles GET requests for /api/auth/me.
 app.get("/api/auth/me", authenticate, (req, res) => {
     res.json({ user: { username: req.user.username, role: req.user.role } });
 });
 
+// This server route handles GET requests for /api/students/me.
 app.get("/api/students/me", authenticate, allowRoles("student"), asyncRoute(async (req, res) => {
     const result = await pool.query(
         `SELECT student_id AS id, student_no AS "studentNo", full_name AS "fullName",
@@ -523,10 +550,12 @@ app.get("/api/students/me", authenticate, allowRoles("student"), asyncRoute(asyn
     return res.json({ student: result.rows[0] });
 }));
 
+// This server route handles PATCH requests for /api/students/me.
 app.patch("/api/students/me", authenticate, allowRoles("student"), (req, res) => {
     return res.status(403).json({ error: "Students cannot update their contact information." });
 });
 
+// This server route handles GET requests for /api/students.
 app.get("/api/students", authenticate, allowRoles("cashier"), asyncRoute(async (req, res) => {
     const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 100) : "";
     const result = await pool.query(
@@ -565,6 +594,7 @@ app.get("/api/students", authenticate, allowRoles("cashier"), asyncRoute(async (
     return res.json({ students: result.rows });
 }));
 
+// This server route handles POST requests for /api/students.
 app.post("/api/students", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const fields = readStudentFields(req.body);
     const password = typeof req.body?.password === "string" ? req.body.password : "";
@@ -622,6 +652,7 @@ app.post("/api/students", authenticate, allowRoles("cashier"), requireJsonAndSam
     }
 }));
 
+// This server route handles PUT requests for /api/students/:studentId.
 app.put("/api/students/:studentId", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const fields = readStudentFields(req.body);
     if (!fields || !/^\d+$/.test(req.params.studentId)) {
@@ -666,6 +697,7 @@ app.put("/api/students/:studentId", authenticate, allowRoles("cashier"), require
     return res.json({ success: true });
 }));
 
+// This server route handles DELETE requests for /api/students/:studentId.
 app.delete("/api/students/:studentId", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     if (!/^\d+$/.test(req.params.studentId)) {
         return res.status(400).json({ error: "Student account ID is invalid." });
@@ -721,6 +753,7 @@ app.delete("/api/students/:studentId", authenticate, allowRoles("cashier"), requ
     }
 }));
 
+// This server route handles GET requests for /api/academic-terms.
 app.get("/api/academic-terms", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
     const result = await pool.query(
         `SELECT academic_term_id AS id, academic_year AS "academicYear", semester
@@ -730,6 +763,7 @@ app.get("/api/academic-terms", authenticate, allowRoles("cashier"), asyncRoute(a
     return res.json({ terms: result.rows });
 }));
 
+// This server route handles POST requests for /api/academic-terms.
 app.post("/api/academic-terms", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const academicYear = typeof req.body?.academicYear === "string"
         ? req.body.academicYear.trim()
@@ -755,6 +789,7 @@ app.post("/api/academic-terms", authenticate, allowRoles("cashier"), requireJson
     }
 }));
 
+// This server route handles GET requests for /api/academic/options.
 app.get("/api/academic/options", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
     const [departments, programs] = await Promise.all([
         pool.query(`SELECT department_id AS id, department_code AS code, department_name AS name
@@ -766,6 +801,7 @@ app.get("/api/academic/options", authenticate, allowRoles("cashier"), asyncRoute
     return res.json({ departments: departments.rows, programs: programs.rows });
 }));
 
+// This server route handles GET requests for /api/subjects.
 app.get("/api/subjects", authenticate, allowRoles("cashier", "student"), asyncRoute(async (req, res) => {
     const semester = typeof req.query.semester === "string" ? req.query.semester : "";
     if (!["1st Semester", "2nd Semester"].includes(semester)) {
@@ -833,6 +869,7 @@ app.get("/api/subjects", authenticate, allowRoles("cashier", "student"), asyncRo
     });
 }));
 
+// This server route handles GET requests for /api/booklet-configurations.
 app.get("/api/booklet-configurations", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
     const result = await pool.query(
         `SELECT config.program_id AS "programId",
@@ -852,6 +889,7 @@ app.get("/api/booklet-configurations", authenticate, allowRoles("cashier"), asyn
     return res.json({ configurations: result.rows });
 }));
 
+// This server route handles PUT requests for /api/booklet-configurations.
 app.put("/api/booklet-configurations", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const programId = Number(req.body?.programId);
     const yearLevel = Number(req.body?.yearLevel);
@@ -902,6 +940,7 @@ app.put("/api/booklet-configurations", authenticate, allowRoles("cashier"), requ
     return res.json({ configuration: result.rows[0] });
 }));
 
+// This server route handles GET requests for /api/program-fees.
 app.get("/api/program-fees", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
     const result = await pool.query(
         `SELECT fee.fee_id AS id, fee.academic_term_id AS "termId",
@@ -916,6 +955,7 @@ app.get("/api/program-fees", authenticate, allowRoles("cashier"), asyncRoute(asy
     return res.json({ fees: result.rows });
 }));
 
+// This server route handles POST requests for /api/program-fees.
 app.post("/api/program-fees", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const termId = Number(req.body?.termId);
     const courseProgram = typeof req.body?.courseProgram === "string"
@@ -976,6 +1016,7 @@ app.post("/api/program-fees", authenticate, allowRoles("cashier"), requireJsonAn
     }
 }));
 
+// This server route handles POST requests for /api/assessments/generate.
 app.post("/api/assessments/generate", authenticate, allowRoles("cashier"), requireJsonAndSameOrigin, asyncRoute(async (req, res) => {
     const termId = Number(req.body?.termId);
     if (!Number.isSafeInteger(termId) || termId < 1) {
@@ -1053,6 +1094,7 @@ app.post("/api/assessments/generate", authenticate, allowRoles("cashier"), requi
     }
 }));
 
+// This server route handles GET requests for /api/assessments/me.
 app.get("/api/assessments/me", authenticate, allowRoles("student"), asyncRoute(async (req, res) => {
     const result = await pool.query(
         `SELECT assessment.assessment_id AS id, term.academic_year AS "academicYear",
@@ -1079,6 +1121,7 @@ app.get("/api/assessments/me", authenticate, allowRoles("student"), asyncRoute(a
     return res.json({ assessments: result.rows });
 }));
 
+// This server route handles GET requests for /api/reports/transactions.csv.
 app.get("/api/reports/transactions.csv", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
     const result = await pool.query(
         `SELECT purchase.purchase_ref, student.student_no, student.full_name,
@@ -1103,6 +1146,7 @@ app.get("/api/reports/transactions.csv", authenticate, allowRoles("cashier"), as
     return res.send(rows.map((row) => row.map(csvCell).join(",")).join("\r\n"));
 }));
 
+// This server route handles GET requests for /api/reports/assessments.csv.
 app.get("/api/reports/assessments.csv", authenticate, allowRoles("cashier"), asyncRoute(async (_req, res) => {
     const result = await pool.query(
         `SELECT student.student_no, student.full_name, student.course_program,
@@ -1127,6 +1171,7 @@ app.get("/api/reports/assessments.csv", authenticate, allowRoles("cashier"), asy
     return res.send(rows.map((row) => row.map(csvCell).join(",")).join("\r\n"));
 }));
 
+// This server route handles POST requests for /api/auth/logout.
 app.post("/api/auth/logout", requireJsonAndSameOrigin, authenticate, asyncRoute(async (req, res) => {
     await pool.query("DELETE FROM sessions WHERE token_hash = $1", [req.sessionTokenHash]);
     clearSessionCookie(res);
@@ -1137,6 +1182,7 @@ app.post("/api/auth/logout", requireJsonAndSameOrigin, authenticate, asyncRoute(
 // Students see only their own purchases. Cashier and ASBAO roles receive
 // their broader approved views. Receipt and claim details are
 // loaded together so the browser receives one complete transaction object.
+// This server route handles GET requests for /api/transactions.
 app.get("/api/transactions", authenticate, asyncRoute(async (req, res) => {
     const filter = req.user.role === "student" ? "WHERE p.user_id = $1" : "";
     const parameters = req.user.role === "student" ? [req.user.id] : [];
@@ -1152,12 +1198,14 @@ app.get("/api/transactions", authenticate, asyncRoute(async (req, res) => {
     return res.json({ transactions: result.rows.map(serializeTransaction) });
 }));
 
+// This server route handles GET requests for /api/transactions/:transactionId.
 app.get("/api/transactions/:transactionId", authenticate, asyncRoute(async (req, res) => {
     const transaction = await loadTransaction(req.params.transactionId, req.user);
     if (!transaction) return res.status(404).json({ error: "Transaction not found." });
     return res.json({ transaction });
 }));
 
+// This server route handles POST requests for the requested route.
 app.post(
     "/api/transactions/:transactionId/verify",
     authenticate,
@@ -1223,6 +1271,7 @@ app.post(
     })
 );
 
+// This server route handles POST requests for the requested route.
 app.post(
     // CHECKOUT SESSION
     // This route rebuilds the order from server-owned catalog values, creates
@@ -1549,6 +1598,7 @@ app.post(
     })
 );
 
+// This server route handles GET requests for /api/notifications.
 app.get("/api/notifications", authenticate, asyncRoute(async (req, res) => {
     const result = await pool.query(
         `SELECT id, kind, title, message, related_id AS "relatedId",
@@ -1562,6 +1612,7 @@ app.get("/api/notifications", authenticate, asyncRoute(async (req, res) => {
     return res.json({ notifications: result.rows });
 }));
 
+// This server route handles PATCH requests for the requested route.
 app.patch(
     "/api/notifications/:notificationId/read",
     authenticate,
@@ -1575,6 +1626,7 @@ app.patch(
     })
 );
 
+// This server route handles PATCH requests for the requested route.
 app.patch(
     "/api/notifications/read-all",
     authenticate,
@@ -1587,6 +1639,7 @@ app.patch(
     })
 );
 
+// This server route handles GET requests for /api/claims.
 app.get("/api/claims", authenticate, allowRoles("asbao"), asyncRoute(async (req, res) => {
     const result = await pool.query(
         `SELECT line.purchase_item_id AS "itemId",
@@ -1628,6 +1681,7 @@ app.get("/api/claims", authenticate, allowRoles("asbao"), asyncRoute(async (req,
     });
 }));
 
+// This server route handles PATCH requests for the requested route.
 app.patch(
     "/api/claims/:itemId",
     authenticate,
@@ -1711,6 +1765,7 @@ app.use((error, _req, res, _next) => {
     res.status(500).json({ error: "An unexpected server error occurred." });
 });
 
+// This function runs the 'initializeDatabase' operation.
 async function initializeDatabase() {
     if (!process.env.DATABASE_URL) {
         throw new Error("DATABASE_URL is required. Set it in the project .env file.");
@@ -1906,6 +1961,7 @@ async function initializeDatabase() {
     await synchronizeCatalog();
 }
 
+// This function runs the 'start' operation.
 async function start() {
     await initializeDatabase();
     const port = Number(process.env.PORT || 3000);

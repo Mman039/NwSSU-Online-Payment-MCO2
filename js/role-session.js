@@ -1,5 +1,12 @@
+// ================================================================
+// FILE: role-session.js
+// Purpose: This file checks account roles and protects cashier or administrator pages.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Checks the signed-in user's role before showing a protected page.
 // Users without the required role are sent back to the correct entry page.
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", async function() {
     const requiredRole = document.body.dataset.requiredRole;
 

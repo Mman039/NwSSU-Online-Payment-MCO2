@@ -1,5 +1,12 @@
+// ================================================================
+// FILE: payment.js
+// Purpose: This file creates the checkout summary and starts GCash payment with Xendit.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Shows the student's order summary and asks the server to create a
 // Xendit invoice. The browser then redirects to Xendit's hosted checkout.
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", async function() {
     const itemsContainer = document.getElementById("orderItems");
     const totalElement = document.getElementById("orderTotal");

@@ -1,3 +1,9 @@
+// ================================================================
+// FILE: payment-store.js
+// Purpose: This file stores checkout choices so later payment pages use the same order.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Stores student cart choices in this browser and provides display helpers.
 // The server checks product prices again before creating a real payment.
 (function() {
@@ -21,6 +27,7 @@
         { id: "test-booklet", name: "Test Booklet (Blue Book)", description: "Based on number of subjects and two terms", price: 4 }
     ];
 
+    // This function runs the 'getCart' operation.
     function getCart() {
         const cart = JSON.parse(sessionStorage.getItem("paymentCart") || "[]");
 
@@ -31,10 +38,12 @@
         return cart;
     }
 
+    // This function runs the 'saveCart' operation.
     function saveCart(cart) {
         sessionStorage.setItem("paymentCart", JSON.stringify(cart));
     }
 
+    // This function runs the 'getItems' operation.
     function getItems() {
         const cart = getCart();
 
@@ -73,6 +82,7 @@
         });
     }
 
+    // This function runs the 'formatPrice' operation.
     function formatPrice(amount) {
         return "₱" + amount.toFixed(2);
     }

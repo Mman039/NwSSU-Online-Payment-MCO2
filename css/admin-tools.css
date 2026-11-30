@@ -1,3 +1,9 @@
+/* ================================================================
+   FILE: admin-tools.css
+   Purpose: This file styles cashier forms, searches, tables, and management pages.
+   The rules below control layout, spacing, colors, text, and display states.
+================================================================ */
+
 /* Gives the cashier's record and booklet tools a clear, compact layout
    that remains usable on smaller screens and keeps forms easy to scan. */
 :root {

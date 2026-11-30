@@ -1,4 +1,11 @@
+// ================================================================
+// FILE: student-profile-data.js
+// Purpose: This file loads profile information from the server and displays it on the page.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Loads the signed-in student's read-only profile details.
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", async function() {
     const message = document.getElementById("profileMessage");
 

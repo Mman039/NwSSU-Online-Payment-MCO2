@@ -1,5 +1,12 @@
+// ================================================================
+// FILE: login.js
+// Purpose: This file collects login details, sends them to the server, and opens the correct role page.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Submits the login form to the server, shows a useful error when sign-in
 // fails, and sends a signed-in user to the page for their role.
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", function() {
     const loginForm = document.getElementById("loginForm");
     const message = document.getElementById("loginMessage");

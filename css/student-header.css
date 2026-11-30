@@ -1,3 +1,9 @@
+/* ================================================================
+   FILE: student-header.css
+   Purpose: This file styles the navigation header shared by student pages.
+   The rules below control layout, spacing, colors, text, and display states.
+================================================================ */
+
 /* Shared navigation and header styles for student pages. The session script
    adds the logout control at the right side of the header. */
 :root {

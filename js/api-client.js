@@ -1,6 +1,13 @@
+// ================================================================
+// FILE: api-client.js
+// Purpose: This shared file sends browser requests to the server and reads JSON responses.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Sends same-site requests to the application API and includes the session
 // cookie. It turns server error responses into readable JavaScript errors.
 (function() {
+    // This function runs the 'request' operation.
     async function request(url, options = {}) {
         const headers = new Headers(options.headers || {});
         const requestOptions = {

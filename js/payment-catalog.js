@@ -1,7 +1,14 @@
+// ================================================================
+// FILE: payment-catalog.js
+// Purpose: This file loads catalog products and lets a student add a product to the cart.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 
 // Builds the student catalog interactions after the page loads. Category
 // controls filter products, while add buttons update the saved cart.
 // WAIT FOR THE PAGE TO LOAD
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", function() {
 
     const buyButton = document.getElementById("buyButton");

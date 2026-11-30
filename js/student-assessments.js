@@ -1,5 +1,12 @@
+// ================================================================
+// FILE: student-assessments.js
+// Purpose: This file loads term assessments and lets a student pay an unpaid balance.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Loads the signed-in student's profile and assessments, and links unpaid
 // balances to the secure checkout.
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", async function() {
     const assessmentList = document.getElementById("assessmentList");
     const assessmentMessage = document.getElementById("assessmentMessage");

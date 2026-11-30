@@ -1,5 +1,12 @@
+// ================================================================
+// FILE: student-session.js
+// Purpose: This file checks that a student is signed in before a student page is shown.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Checks the session before the shared receipt is used, then adds account
 // and logout controls to the page header.
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", async function() {
     try {
         const response = await Api.request("/api/auth/me");

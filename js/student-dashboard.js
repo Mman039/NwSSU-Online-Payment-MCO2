@@ -1,3 +1,9 @@
+// ================================================================
+// FILE: student-dashboard.js
+// Purpose: This file controls which dashboard section is visible after a sidebar link is selected.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Controls dashboard navigation and loads student-specific account and
 // transaction information from the server.
 // GET ALL SIDEBAR BUTTONS
@@ -7,6 +13,7 @@ const sidebarLinks = document.querySelectorAll(".sidebar-link");
 const contentSections = document.querySelectorAll(".content-section");
 
 // FUNCTION TO DISPLAY SELECTED CONTENT
+// This function runs the 'showSection' operation.
 function showSection(sectionId) {
 
     // HIDE ALL CONTENT

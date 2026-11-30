@@ -1,3 +1,10 @@
+// ================================================================
+// FILE: admin-data.js
+// Purpose: This file loads cashier totals and places dashboard summary information on the page.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
+// This function runs the 'formatDate' operation.
 function formatDate(value) {
     if (!value) return "-";
     return new Date(value).toLocaleDateString("en-US", {
@@ -9,6 +16,7 @@ function formatDate(value) {
 
 let currentNotificationFilter = "all";
 
+// This function runs the 'updateNotificationVisibility' operation.
 function updateNotificationVisibility() {
     const list = document.getElementById("notificationList");
     const noNotifications = document.getElementById("noNotifications");
@@ -24,6 +32,7 @@ function updateNotificationVisibility() {
     noNotifications.hidden = visibleCount > 0;
 }
 
+// This function runs the 'loadNotifications' operation.
 async function loadNotifications() {
     const response = await Api.request("/api/notifications");
     const list = document.getElementById("notificationList");
@@ -96,6 +105,7 @@ async function loadNotifications() {
     loadNotifications.previousUnreadCount = unreadCount;
 }
 
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll(".notification-filter").forEach((button) => {
         button.addEventListener("click", () => {
@@ -129,6 +139,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
         }, 15000);
 
+        // Run this page setup after the HTML document has finished loading.
         document.addEventListener("visibilitychange", async () => {
             if (document.visibilityState !== "visible") return;
             try {

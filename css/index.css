@@ -1,3 +1,9 @@
+/* ================================================================
+   FILE: index.css
+   Purpose: This file controls the appearance of the index page or interface area.
+   The rules below control layout, spacing, colors, text, and display states.
+================================================================ */
+
 /* Styles the public welcome page and its login/dashboard entry points.
    The background image and responsive rules are part of this page's layout. */
 * {

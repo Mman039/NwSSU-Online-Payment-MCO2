@@ -1,12 +1,20 @@
+// ================================================================
+// FILE: cart.js
+// Purpose: This file reads and updates the products selected for a student's order.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 
 // Displays the student's saved cart, recalculates the visible total, and
 // sends the student to payment when the cart contains valid items.
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", function() {
 
     const cartList = document.getElementById("cartList");
     const total = document.getElementById("cartTotal");
     const checkoutButton = document.getElementById("checkoutButton");
 
+    // This function runs the 'renderCart' operation.
     function renderCart() {
 
         cartList.replaceChildren();

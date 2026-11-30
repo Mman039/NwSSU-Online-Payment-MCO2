@@ -1,8 +1,16 @@
+// ================================================================
+// FILE: transaction-data.js
+// Purpose: This file loads transaction records and prepares cashier search and filter results.
+// The comments below explain the main functions and browser actions.
+// ================================================================
+
 // Shared helpers for displaying transaction dates and amounts.
+// This function runs the 'formatTransactionDate' operation.
 function formatTransactionDate(value) {
     return new Date(value).toLocaleDateString();
 }
 
+// This function runs the 'transactionClaimState' operation.
 function transactionClaimState(transaction) {
     if (transaction.statusCode !== "paid") return "unclaimed";
     const claimableItems = transaction.items.filter(function(item) {
@@ -14,6 +22,7 @@ function transactionClaimState(transaction) {
     }) ? "claimed" : "unclaimed";
 }
 
+// Run this page setup after the HTML document has finished loading.
 document.addEventListener("DOMContentLoaded", async function() {
     try {
         const response = await Api.request("/api/transactions");

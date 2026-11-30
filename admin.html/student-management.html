@@ -1,3 +1,9 @@
+<!-- ================================================================
+FILE: student-management.html
+Purpose: This page lets a cashier search and review student records.
+The sections below describe the visible layout and controls.
+================================================================ -->
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,11 +17,13 @@
     <script src="../js/role-session.js" defer></script>
 </head>
 <body data-required-role="cashier">
+    <!-- The header contains the page title and navigation controls. -->
     <header class="tools-header">
         <a class="tools-brand" href="admin-homepage.html">
             <img src="../photos/nwssu-logo.png" alt="NWSSU logo">
             <span>NWSSU</span>
         </a>
+        <!-- These links move the user between related pages. -->
         <nav aria-label="Main navigation">
             <a href="admin-homepage.html">Dashboard</a>
             <a href="student-management.html" aria-current="page">Student Profile</a>
@@ -24,16 +32,19 @@
         <a class="tools-logout" href="../login.html">Log out</a>
     </header>
 
+    <!-- The main area contains the page's primary content or task. -->
     <main class="tools-main">
         <h1>Student Profile</h1>
         <p class="page-intro">Search student records by name, student number, or program.</p>
         <p id="toolsMessage" class="message" role="status" aria-live="polite"></p>
 
+        <!-- This section groups related information or actions. -->
         <section class="tool-card">
             <h2>Search Student Records</h2>
             <label class="search-label" for="studentSearch">Student name, student number, or program</label>
             <input id="studentSearch" type="search" placeholder="Search students" autocomplete="off">
             <div class="table-wrap">
+                <!-- This table organizes records into labeled columns and rows. -->
                 <table>
                     <thead>
                         <tr><th>Student Number</th><th>Name</th><th>Email</th><th>Address</th><th>Department</th><th>Program</th><th>Year</th><th>Contact</th></tr>
