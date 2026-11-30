@@ -52,5 +52,5 @@ SET role = 'cashier'
 WHERE role = 'staff';
 
 UPDATE booklet_configuration
-SET booklet_count = cardinality(subject_ids),
+SET booklet_count = cardinality(subject_ids) * 2,
     updated_at = NOW();

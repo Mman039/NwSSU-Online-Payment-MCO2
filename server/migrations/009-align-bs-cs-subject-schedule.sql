@@ -48,16 +48,13 @@ SET subject_ids = ARRAY(
           AND subject.semester = configuration.semester
         ORDER BY selected.subject_id
     ),
-    booklet_count = LEAST(
-        configuration.booklet_count,
-        (
-            SELECT COUNT(*)::int
-            FROM unnest(configuration.subject_ids) AS selected(subject_id)
-            JOIN subject ON subject.subject_id = selected.subject_id
-            WHERE subject.program_id = configuration.program_id
-              AND subject.year_level = configuration.year_level
-              AND subject.semester = configuration.semester
-        )
+    booklet_count = (
+        SELECT COUNT(*)::int * 2
+        FROM unnest(configuration.subject_ids) AS selected(subject_id)
+        JOIN subject ON subject.subject_id = selected.subject_id
+        WHERE subject.program_id = configuration.program_id
+          AND subject.year_level = configuration.year_level
+          AND subject.semester = configuration.semester
     )
 FROM program
 WHERE configuration.program_id = program.program_id

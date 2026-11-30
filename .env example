@@ -1,0 +1,26 @@
+DATABASE_URL=postgresql://nwssu_app_v2:nwssupayment123@localhost:5432/nwssu_payment
+
+NWSSU_ADMIN_PASSWORD=testpassword123
+NWSSU_ADMIN2_PASSWORD=testpassword123
+
+PORT=3000
+APP_URL=http://localhost:3000
+
+# Xendit test credentials only. Never put these in browser JavaScript.
+XENDIT_SECRET_KEY=xnd_development_n6wQuf1q7gQL9bSUKeHXlT10Vwt4Ig2NurLefxaHwPp8ncpF6wM1NaZXy6SgL
+XENDIT_WEBHOOK_TOKEN=NZoSVTnkJ1845hQ4oPJ1d7gTGVjnr7Km6WLLh44Gy9pe3mEy
+APP_URL=https://unlit-gleaming-large.ngrok-free.dev
+
+#Role	    Login ID	Password          Year Level
+#Student	2024-731-1	testpassword123    1st year
+#Student	2024-2370-1	testpassword123    1st year
+#Student	2024-477-1	testpassword123    2nd year
+#Student	2024-534-1	testpassword123    2nd year
+#Student	2024-153-1	testpassword123    3rd year
+#Student	2024-2495-1	testpassword123    3rd year
+#Student	2024-729-1	testpassword123    4th year
+#Student	2024-493-1	testpassword123    4th year
+#Cashier	2024-2001-1 testpassword123
+#Cashier    2024-2002-1 testpassword123
+#Cashier    2024-2003-1 testpassword123
+#Asbao      asbao       testpassword123 
